@@ -15,7 +15,7 @@ const kinsanoteBodies = require('../assets/locales/kinsanote.js');
 const miaomiaojizhangBodies = require('../assets/locales/miaomiaojizhang.js');
 const modernAppChecks = {
   alignerdiary: { bodies: alignerBodies, date: '2026-11-23', fallbackName: 'AlignerDiary' },
-  kinsanote: { bodies: kinsanoteBodies, date: '2026-11-28', fallbackName: 'Kinsanote' },
+  kinsanote: { bodies: kinsanoteBodies, date: '2026-11-28', fallbackName: 'Sanote' },
   miaomiaojizhang: { bodies: miaomiaojizhangBodies, date: '2026-11-28', fallbackName: 'Swiftally' },
 };
 // Independent approved scope: the registry and generator cannot validate each other.
