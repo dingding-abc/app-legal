@@ -10,6 +10,19 @@ const { messages, supported } = require('../assets/i18n.js');
 const alignerLanguages = require('../assets/aligner-languages.js');
 const homeCopy = require('../assets/home-copy.js');
 const modernApps = new Set(['alignerdiary', 'kinsanote', 'miaomiaojizhang']);
+const localeStorefront = Object.freeze({
+  ar: 'sa',
+  de: 'de',
+  en: 'us',
+  es: 'es',
+  fr: 'fr',
+  it: 'it',
+  ja: 'jp',
+  ko: 'kr',
+  pt: 'br',
+  'zh-Hans': 'cn',
+  'zh-Hant': 'tw',
+});
 const modernBodiesCache = new Map();
 const bodies = {
   'zh-Hans': require('../assets/locales/zh-Hans.js'),
@@ -74,26 +87,35 @@ function homeHref(locale, prefix = './') {
 function renderHomeApp(id, locale, copy) {
   const isAligner = id === 'alignerdiary';
   const isModern = modernApps.has(id);
+  const isLive = apps[id].status !== 'testing' && Boolean(apps[id].storeId);
   const listing = apps[id].locales[locale];
   const documentLocale = isModern || listing ? locale : 'en';
   const englishFallback = documentLocale !== locale;
-  const { testing, fallback } = homeCopy[locale];
+  const { testing, fallback, available, taglines } = homeCopy[locale];
   const note = [apps[id].status === 'testing' ? testing : '', englishFallback ? fallback : ''].filter(Boolean).join(' · ');
   const name = listing?.name || (isAligner ? 'AlignerDiary' : apps[id].locales.en.name);
   const nameLanguage = isAligner ? (listing ? locale : 'en') : (locale === 'zh-Hans' ? 'zh-Hans' : 'en');
-  const storeURL = isAligner ? (listing?.storeURL || apps[id].locales.en.storeURL) : null;
+  const storefront = localeStorefront[locale] || 'us';
+  const storeURL = isLive ? `https://apps.apple.com/${storefront}/app/id${apps[id].storeId}` : null;
   const labels = { privacy: copy.ui.privacyShort, terms: copy.ui.termsShort, support: copy.ui.supportShort };
   const links = Object.entries(labels).map(([page, label]) => {
     const href = './apps/' + id + '/' + fileName(page, documentLocale) + (!isModern && documentLocale === 'en' ? '?lang=en' : '');
     return `<li><a href="${href}" hreflang="${documentLocale}">${esc(label)}</a></li>`;
   }).join('');
   const icon = versionedAsset(`${id}-icon.webp`, './');
-  const storeLink = storeURL ? `<li><a class="home-store-link" href="${esc(storeURL)}"><bdi lang="en" dir="ltr">App Store</bdi></a></li>` : '';
-  return `    <section class="home-app" aria-labelledby="${id}">
+  const storeLink = storeURL ? `<li class="home-store-item"><a class="home-store-link" data-store-id="${esc(apps[id].storeId)}" href="${esc(storeURL)}"><bdi lang="en" dir="ltr">App Store</bdi></a></li>` : '';
+  const statusMarkup = isLive
+    ? `\n            <span class="home-app-status home-app-status--live">${esc(available)}</span>`
+    : (note ? `\n            <p class="home-app-note" id="${id}-note">${esc(note)}</p>` : '');
+  const summary = taglines[id];
+  return `    <section class="home-app${isLive ? ' home-app--featured' : ''}" aria-labelledby="${id}">
       <div class="home-app-heading">
         <img class="home-app-icon" src="${icon}" width="56" height="56" alt="">
-        <div>
-          <h2 id="${id}"><bdi lang="${nameLanguage}">${esc(name)}</bdi></h2>${note ? '\n          <p class="home-app-note" id="' + id + '-note">' + esc(note) + '</p>' : ''}
+        <div class="home-app-copy">
+          <div class="home-app-title-row">
+            <h2 id="${id}"><bdi lang="${nameLanguage}">${esc(name)}</bdi></h2>${statusMarkup}
+          </div>
+          <p class="home-app-summary">${esc(summary)}</p>
         </div>
       </div>
       <nav class="home-app-links" aria-labelledby="${id}"${note ? ' aria-describedby="' + id + '-note"' : ''}><ul>${links}${storeLink}</ul></nav>
@@ -101,7 +123,7 @@ function renderHomeApp(id, locale, copy) {
 }
 function renderHome(locale) {
   const copy = alignerLanguages.messages[locale];
-  const contact = homeCopy[locale].contact;
+  const { contact, subtitle } = homeCopy[locale];
   return `<!doctype html>
 <html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}">
 <head>
@@ -118,7 +140,11 @@ function renderHome(locale) {
 <main class="home-shell" id="main-content" tabindex="-1">
   <header class="home-header">
     ${languageMenu('index', locale, copy.ui)}
-    <h1>${esc(copy.title)}</h1>
+    <div class="home-title-group">
+      <p class="home-eyebrow"><bdi lang="en" dir="ltr">dingding-abc</bdi></p>
+      <h1>${esc(copy.title)}</h1>
+      <p class="home-subtitle">${esc(subtitle)}</p>
+    </div>
   </header>
   <div class="home-apps">
 ${Object.keys(apps).sort().map(id => renderHomeApp(id, locale, copy)).join('\n')}
@@ -184,11 +210,14 @@ function renderDoc(app, page, locale, body) {
   }
   const docLink = (name, text) => `<a href="./${fileName(name, locale)}"${name === page ? ' aria-current="page"' : ''}>${esc(text)}</a>`;
   const navLabel = app === 'template' ? ui.templateNavDocs : app === 'alignerdiary' ? ui.navDocs : ui.navDocs.replace(/AlignerDiary|齿间时光/g, appName);
+  const smartBanner = app !== 'template' && apps[app].status !== 'testing' && apps[app].storeId
+    ? `\n  <meta name="apple-itunes-app" content="app-id=${esc(apps[app].storeId)}">`
+    : '';
   return `<!doctype html>
 <html lang="${locale}"${isModern ? ` dir="${locale === 'ar' ? 'rtl' : 'ltr'}"` : ''}>
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="${esc(description)}">
+  <meta name="description" content="${esc(description)}">${smartBanner}
   <title>${esc(pageTitle)} · ${esc(appName)}</title>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${isModern ? versionedAsset('fonts/typefaces.css') : '../../assets/fonts/typefaces.css'}">
@@ -219,7 +248,11 @@ function renderDoc(app, page, locale, body) {
 // Validate the modern app authorities before writing outputs; incomplete translations fail closed.
 for (const app of modernApps) modernContent(app);
 for (const locale of alignerLanguages.supported) {
-  if (!homeCopy[locale]?.contact || !homeCopy[locale]?.testing || (!supported.includes(locale) && !homeCopy[locale]?.fallback)) throw Error('Missing homepage copy: ' + locale);
+  const entry = homeCopy[locale];
+  if (!entry?.contact || !entry?.testing || !entry?.available || !entry?.subtitle || (!supported.includes(locale) && !entry?.fallback)) throw Error('Missing homepage copy: ' + locale);
+  for (const id of Object.keys(apps)) {
+    if (!entry.taglines?.[id]?.trim()) throw Error(`Missing homepage tagline: ${locale}/${id}`);
+  }
   write(fileName('index', locale), renderHome(locale));
 }
 for (const app of [...Object.keys(apps), '_template']) {

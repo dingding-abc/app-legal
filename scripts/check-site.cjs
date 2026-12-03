@@ -20,6 +20,9 @@ const modernAppChecks = {
 };
 // Independent approved scope: the registry and generator cannot validate each other.
 const expectedAligner = ['ar', 'de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'zh-Hans', 'zh-Hant'];
+const localeStorefront = Object.freeze({
+  ar: 'sa', de: 'de', en: 'us', es: 'es', fr: 'fr', it: 'it', ja: 'jp', ko: 'kr', pt: 'br', 'zh-Hans': 'cn', 'zh-Hant': 'tw',
+});
 const legacyLanguages = ['en', 'zh-Hans', 'ja'];
 const kinds = ['privacy', 'terms', 'support'];
 const usesFullLanguageMenu = base => base === 'index' || base.startsWith('apps/alignerdiary/') || base.startsWith('apps/kinsanote/') || base.startsWith('apps/miaomiaojizhang/');
@@ -187,27 +190,37 @@ for (const base of basePages) {
       checkContacts(html, relative, lang === 'ar');
       assert(count(html, /href="mailto:/g) === 1, relative + ': expected one homepage contact');
       assert(visible(html).includes(homeCopy[lang]?.contact), relative + ': contact label missing');
-      const sections = [...html.matchAll(/<section class="home-app" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
-      assert(sections.length === 3 && sections[0][1] === 'alignerdiary' && sections[1][1] === 'kinsanote' && sections[2][1] === 'miaomiaojizhang', relative + ': wrong app order or list size');
-      for (const [, id, section] of sections) {
+      assert(visible(html).includes(homeCopy[lang]?.subtitle), relative + ': homepage subtitle missing');
+      const sections = [...html.matchAll(/<section class="home-app(\s+home-app--featured)?" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
+      assert(sections.length === 3 && sections[0][2] === 'alignerdiary' && sections[1][2] === 'kinsanote' && sections[2][2] === 'miaomiaojizhang', relative + ': wrong app order or list size');
+      for (const [, featuredClass, id, section] of sections) {
         const isAligner = id === 'alignerdiary';
+        const isLive = apps[id].status !== 'testing' && Boolean(apps[id].storeId);
+        assert(Boolean(featuredClass) === isLive, relative + ': featured card state mismatch for ' + id);
         const listing = apps[id].locales[lang];
         const name = listing?.name || (isAligner ? 'AlignerDiary' : apps[id].locales.en.name);
         const nameLanguage = isAligner ? (listing ? lang : 'en') : (lang === 'zh-Hans' ? 'zh-Hans' : 'en');
         const heading = section.match(/<h2 id="([^"]+)"><bdi lang="([^"]+)">([\s\S]*?)<\/bdi><\/h2>/);
         assert(heading?.[1] === id && heading[2] === nameLanguage && visible(heading[3]) === name, relative + ': app identity drift for ' + id);
+        const summary = section.match(/<p class="home-app-summary">([\s\S]*?)<\/p>/);
+        assert(summary && visible(summary[1]) === homeCopy[lang].taglines[id], relative + ': app summary drift for ' + id);
         const icon = attrs(section.match(/<img\b[^>]*>/)?.[0] || '');
         assert(icon.src?.startsWith(`./assets/${id}-icon.webp?v=`) && icon.alt === '' && icon.width === '56' && icon.height === '56', relative + ': missing or incorrect decorative app icon for ' + id);
         const docLanguage = lang;
         const links = [...section.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-        assert(links.length === (isAligner ? 4 : 3), relative + ': wrong link count for ' + id);
+        assert(links.length === (isLive ? 4 : 3), relative + ': wrong link count for ' + id);
         for (const [index, page] of kinds.entries()) {
           const a = attrs(links[index][1]);
           assert(a.href === './apps/' + id + '/' + fileFor(page, docLanguage), relative + ': wrong ' + id + ' ' + page + ' destination');
           assert(a.hreflang === docLanguage && visible(links[index][2]) === copy.ui[page + 'Short'], relative + ': wrong ' + id + ' ' + page + ' label or language');
         }
-        if (isAligner) {
-          assert(attrs(links[3][1]).href === (listing?.storeURL || apps.alignerdiary.locales.en.storeURL), relative + ': store URL mismatch');
+        if (isLive) {
+          const storeAnchor = attrs(links[3][1]);
+          const expectedStoreURL = `https://apps.apple.com/${localeStorefront[lang]}/app/id${apps[id].storeId}`;
+          assert(storeAnchor.href === expectedStoreURL, relative + ': store URL mismatch');
+          assert(storeAnchor['data-store-id'] === apps[id].storeId, relative + ': missing data-store-id for ' + id);
+          const liveBadge = section.match(/<span class="home-app-status home-app-status--live">([\s\S]*?)<\/span>/);
+          assert(liveBadge && visible(liveBadge[1]) === homeCopy[lang].available, relative + ': live status badge drift for ' + id);
         } else {
           const notePattern = new RegExp(`<p class="home-app-note" id="${id}-note">([\\s\\S]*?)</p>`);
           const note = section.match(notePattern);
@@ -267,12 +280,24 @@ for (const base of basePages) {
         const menu = checkLanguageMenu(html, relative, lang, copy.ui);
         assert(/class="[^"]*\baligner-doc\b/.test(html.match(/<body\b[^>]*>/)?.[0] || ''), relative + ': scoped document class missing');
         assert(html.indexOf(menu[0]) < html.indexOf(navs[0][0]) && html.indexOf(menu[0]) < html.indexOf('<main'), relative + ': language entry must precede document navigation and article');
+        const bannerMeta = html.match(/<meta\b[^>]*name="apple-itunes-app"[^>]*>/);
+        const shouldHaveBanner = apps[modernAppId].status !== 'testing' && Boolean(apps[modernAppId].storeId);
+        if (shouldHaveBanner) {
+          assert(Boolean(bannerMeta) && attrs(bannerMeta[0]).content === `app-id=${apps[modernAppId].storeId}`, relative + ': missing or wrong apple-itunes-app meta');
+        } else {
+          assert(!bannerMeta, relative + ': testing app must not emit apple-itunes-app meta');
+        }
       }
     }
   }
 }
 // Source-level guards supplement, rather than establish, actual browser geometry.
 const css = fs.readFileSync(path.join(root, 'assets/style.css'), 'utf8');
+const homeCss = fs.readFileSync(path.join(root, 'assets/home.css'), 'utf8');
+for (const bg of ['bg-alignerdiary.svg', 'bg-kinsanote.svg', 'bg-miaomiaojizhang.svg']) {
+  assert(fs.existsSync(path.join(root, 'assets', bg)), `home artwork missing: assets/${bg}`);
+  assert(homeCss.includes(`./${bg}`), `home.css must reference ./${bg}`);
+}
 assert(/:is\(\.aligner-doc, \.home-page\) \.language-menu:not\(\[open\]\) > \.language-menu-panel\s*\{[^}]*display:\s*none/.test(css), 'language menu: closed panel must be hidden');
 assert(/:is\(\.aligner-doc, \.home-page\) \.language-menu summary\s*\{[^}]*min-block-size:\s*44px/.test(css), 'language menu: summary target source must remain at least 44px');
 assert(/:is\(\.aligner-doc, \.home-page\) \.language-menu-panel a\s*\{[^}]*min-block-size:\s*44px/.test(css), 'language menu: link target source must remain at least 44px');
@@ -282,7 +307,7 @@ assert(/:is\(\.aligner-doc, \.home-page\) \.language-menu-panel\s*\{[^}]*overflo
 // Execute the actual preference script with links read from current static pages.
 // This VM fixture omits browser layout, native details focus and rendering.
 const script = fs.readFileSync(path.join(root, 'assets/site-language.js'), 'utf8');
-function runLanguage(relative, saved, blocked = false, prefix = '/repository-prefix/', search = '') {
+function runLanguage(relative, saved, blocked = false, prefix = '/repository-prefix/', search = '', env = {}) {
   const html = fs.readFileSync(path.join(root, relative), 'utf8');
   const lang = attrs(html.match(/<html\b[^>]*>/)?.[0] || '').lang;
   const isHome = /^index(?:\.|$)/.test(relative);
@@ -300,6 +325,15 @@ function runLanguage(relative, saved, blocked = false, prefix = '/repository-pre
       removeAttribute(name) { delete a[name]; },
       addEventListener(event, callback) { if (event === 'click') handlers[a['data-language']] = callback; },
       closest(selector) { return selector === '[data-language-menu]' ? menu : null; },
+    };
+  });
+  const storeLinks = [...html.matchAll(/<a\b([^>]*data-store-id[^>]*)>([\s\S]*?)<\/a>/g)].map(m => {
+    const a = attrs(m[1]);
+    return {
+      dataset: { storeId: a['data-store-id'] },
+      href: a.href,
+      getAttribute(name) { return a[name] ?? null; },
+      setAttribute(name, value) { a[name] = String(value); },
     };
   });
   let redirected = null;
@@ -332,12 +366,24 @@ function runLanguage(relative, saved, blocked = false, prefix = '/repository-pre
   const document = {
     documentElement: { lang, dir: lang === 'ar' ? 'rtl' : 'ltr' },
     body: { classList: { contains(value) { return isHome && value === 'home-page'; } } },
-    querySelectorAll(selector) { return selector.includes('data-language-menu') ? (usesMenu ? [menu] : []) : links; },
+    querySelectorAll(selector) {
+      if (selector.includes('data-store-id')) return storeLinks;
+      return selector.includes('data-language-menu') ? (usesMenu ? [menu] : []) : links;
+    },
     querySelector(selector) { return selector.includes('data-language-menu') && usesMenu ? menu : null; },
     addEventListener(event, callback) { documentHandlers[event] = callback; },
   };
-  vm.runInNewContext(script, { document, location: { pathname: prefix + relative, search, replace(value) { redirected = value; } }, localStorage: storage, URL, window: { addEventListener(event, callback) { windowHandlers[event] = callback; } } });
-  return { redirected, handlers, getStored: () => stored, menu, menuHandlers, documentHandlers, windowHandlers, focusCalls: () => focusCalls };
+  const context = {
+    document,
+    location: { pathname: prefix + relative, search, replace(value) { redirected = value; } },
+    localStorage: storage,
+    URL,
+    window: { addEventListener(event, callback) { windowHandlers[event] = callback; } },
+  };
+  if (env.languages) context.navigator = { languages: env.languages, language: env.languages[0] };
+  if (env.timeZone) context.Intl = { DateTimeFormat() { return { resolvedOptions() { return { timeZone: env.timeZone }; } }; } };
+  vm.runInNewContext(script, context);
+  return { redirected, handlers, storeLinks, getStored: () => stored, menu, menuHandlers, documentHandlers, windowHandlers, focusCalls: () => focusCalls };
 }
 for (const base of basePages) {
   const locales = localesFor(base);
@@ -391,4 +437,10 @@ for (const page of ['index', 'apps/alignerdiary/privacy', 'apps/kinsanote/privac
   state.menu.open = true; state.menuHandlers.toggle(); state.windowHandlers.resize();
   assert(state.menu.open, 'viewport fitting unexpectedly closed menu');
 }
+// Verify client-side regional App Store link adaptation without external requests.
+assert(runLanguage('index.html', null, false, '/', '?lang=en', { languages: ['en-GB', 'en'] }).storeLinks[0].href === 'https://apps.apple.com/gb/app/id6811375012', 'storefront rewrite: en-GB failed');
+assert(runLanguage('index.zh-Hans.html', null, false, '/', '', { languages: ['zh-HK', 'zh-Hans'] }).storeLinks[0].href === 'https://apps.apple.com/hk/app/id6811375012', 'storefront rewrite: zh-HK failed');
+assert(runLanguage('index.html', null, false, '/', '?lang=en', { languages: ['ja-JP'] }).storeLinks[0].href === 'https://apps.apple.com/jp/app/id6811375012', 'storefront rewrite: ja-JP failed');
+assert(runLanguage('index.html', null, false, '/', '?lang=en', { languages: ['en'], timeZone: 'Asia/Shanghai' }).storeLinks[0].href === 'https://apps.apple.com/cn/app/id6811375012', 'storefront rewrite: timezone fallback failed');
+assert(runLanguage('index.zh-Hans.html', null, false, '/', '', { languages: ['en-AQ', 'en-XX'], timeZone: 'Etc/UTC' }).storeLinks[0].href === 'https://apps.apple.com/cn/app/id6811375012', 'storefront rewrite: invalid region should keep static href');
 console.log(`PASS: ${expectedFiles.length} pages, ${checks} static and language assertions. VM preference checks are not browser layout/focus/glyph verification.`);

@@ -25,17 +25,17 @@ module.exports = Object.freeze({
     locales: {
       en: {
         name: 'Aligner Tracker-AlignerDiary',
-        storeURL: 'https://apps.apple.com/us/app/aligner-tracker-alignerdiary/id6811375012',
+        storeURL: 'https://apps.apple.com/us/app/id6811375012',
         source: 'https://itunes.apple.com/lookup?id=6811375012&country=us',
       },
       'zh-Hans': {
         name: '齿间时光 - 牙套管理 - AlignerDiary',
-        storeURL: 'https://apps.apple.com/cn/app/齿间时光-牙套管理-alignerdiary/id6811375012',
+        storeURL: 'https://apps.apple.com/cn/app/id6811375012',
         source: 'https://itunes.apple.com/lookup?id=6811375012&country=cn',
       },
       ja: {
         name: 'アライナーモーメント-AlignerDiary',
-        storeURL: 'https://apps.apple.com/jp/app/アライナーモーメント-alignerdiary/id6811375012',
+        storeURL: 'https://apps.apple.com/jp/app/id6811375012',
         source: 'https://itunes.apple.com/lookup?id=6811375012&country=jp',
       },
     },
