@@ -33,7 +33,7 @@ const decode = text => text.replace(/&(?:amp|quot|lt|gt|apos|#39|#x([0-9a-f]+)|#
 const visible = html => decode(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
 function checkVersionedAssets(html, relative) {
   const resources = [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)].map(m => new URL(m[1], 'https://example.test/' + relative));
-  const pairedAssets = ['assets/style.css', 'assets/fonts/typefaces.css', 'assets/site-language.js'];
+  const pairedAssets = ['assets/style.css', 'assets/site-language.js'];
   if (relative.startsWith('index')) pairedAssets.push('assets/home.css', 'assets/alignerdiary-icon.webp', 'assets/kinsanote-icon.webp', 'assets/miaomiaojizhang-icon.webp');
   for (const asset of pairedAssets) {
     const matches = resources.filter(url => url.pathname === '/' + asset);
@@ -182,6 +182,7 @@ for (const base of basePages) {
       assert((link['aria-current'] === 'page') === (targetLang === lang), `${relative}: active language mismatch`);
     }
     for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) checkResource(file, match[1]);
+    assert(!/typefaces\.css|\.woff2\b/i.test(html), relative + ': unexpected webfont reference');
     if (home) {
       checkVersionedAssets(html, relative);
       checkLanguageMenu(html, relative, lang, copy.ui);
@@ -294,6 +295,7 @@ for (const base of basePages) {
 // Source-level guards supplement, rather than establish, actual browser geometry.
 const css = fs.readFileSync(path.join(root, 'assets/style.css'), 'utf8');
 const homeCss = fs.readFileSync(path.join(root, 'assets/home.css'), 'utf8');
+assert(!/@font-face|\.woff2\b/i.test(css) && !/@font-face|\.woff2\b/i.test(homeCss), 'native font stack: stylesheets must not load webfonts');
 for (const bg of ['bg-alignerdiary.svg', 'bg-kinsanote.svg', 'bg-miaomiaojizhang.svg']) {
   assert(fs.existsSync(path.join(root, 'assets', bg)), `home artwork missing: assets/${bg}`);
   assert(homeCss.includes(`./${bg}`), `home.css must reference ./${bg}`);

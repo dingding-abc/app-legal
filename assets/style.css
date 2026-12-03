@@ -1,10 +1,3 @@
-@font-face {
-  font-family: "Inter";
-  src: url("./fonts/InterVariable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
 :root {
   --paper: #f5f4ee;
   --surface: #fffefa;
@@ -16,11 +9,21 @@
   --hover: #f0f3e9;
   --max: 1080px;
   --reading: 760px;
-  --serif: "Fraunces", Georgia, serif;
-  --body-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --body-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-:root:lang(zh-Hans) { --serif: "LXGW WenKai", "Kaiti SC", "KaiTi", serif; --body-font: "LXGW WenKai", "Kaiti SC", "KaiTi", serif; }
-:root:lang(ja) { --serif: "Zen Maru Gothic", "LXGW WenKai", "Hiragino Maru Gothic ProN", sans-serif; --body-font: "Zen Maru Gothic", "LXGW WenKai", "Hiragino Maru Gothic ProN", sans-serif; }
+:root:lang(zh-Hans) {
+  --serif: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --body-font: var(--serif);
+}
+:root:lang(zh-Hant) {
+  --serif: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --body-font: var(--serif);
+}
+:root:lang(ja) {
+  --serif: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --body-font: var(--serif);
+}
 * { box-sizing: border-box; }
 html { scroll-padding-top: 24px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body-font); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
@@ -40,8 +43,8 @@ nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(
 nav a:hover, nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 7px; }
 .language-switcher { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 1px solid var(--line); padding-left: 24px; }
 .language-switcher a { min-height: 44px; display: inline-flex; align-items: center; color: var(--muted); font-size: 11px; text-decoration: none; }
-.language-switcher a:lang(zh-Hans) { font-family: "LXGW WenKai", "KaiTi", serif; }
-.language-switcher a:lang(ja) { font-family: "Zen Maru Gothic", sans-serif; }
+.language-switcher a:lang(zh-Hans) { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+.language-switcher a:lang(ja) { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", sans-serif; }
 .language-switcher a:hover, .language-switcher a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; }
 .language-switcher a[aria-current="page"] { font-weight: 650; }
 
@@ -56,13 +59,16 @@ nav a:hover, nav a[aria-current="page"] { color: var(--ink); text-decoration: un
   grid-area: 1 / 1; margin: 0; font-family: var(--serif);
   font-size: clamp(30px, 4.8vw, 48px); font-weight: 500; line-height: 1.2; overflow-wrap: anywhere;
 }
-.home-page:lang(zh-Hans) h1 { font-weight: 400; }
+.home-page:lang(zh-Hans) h1,
+.home-page:lang(zh-Hant) h1,
+.home-page:lang(ja) h1,
+.home-page:lang(ko) h1 { font-weight: 650; }
 .home-page:lang(ko) h1 { word-break: keep-all; }
 .home-app { padding-block: 20px 14px; border-block-end: 1px solid var(--line); }
 .home-app h2 { margin: 0; font-size: clamp(18px, 3vw, 22px); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
-.home-app h2 bdi:lang(zh-Hans) { font-family: "LXGW WenKai", "Kaiti SC", "KaiTi", serif; font-weight: 400; }
-.home-app h2 bdi:lang(en) { font-family: "Inter", sans-serif; }
-.home-app h2 bdi:lang(ja) { font-weight: 500; }
+.home-app h2 bdi:lang(zh-Hans) { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; font-weight: 600; }
+.home-app h2 bdi:lang(en) { font-family: var(--body-font); }
+.home-app h2 bdi:lang(ja) { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", sans-serif; font-weight: 600; }
 .home-app-links ul {
   display: flex; flex-wrap: wrap; gap: 0 18px; margin: 4px 0 0; padding: 0; list-style: none;
 }
@@ -104,7 +110,7 @@ main.article { margin-bottom: 72px; }
 .site-footer .container { padding-block: 24px 32px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; color: var(--muted); font-size: 10px; }
 .site-footer strong { color: var(--ink); font-weight: 550; }
 
-:lang(zh-Hans) .article h1, :lang(ja) .article h1 { letter-spacing: 0; }
+:lang(zh-Hans) .article h1, :lang(zh-Hant) .article h1, :lang(ja) .article h1, :lang(ko) .article h1 { letter-spacing: 0; font-weight: 600; }
 @media (max-width: 900px) {
   .header-tools { gap: 6px 20px; }
 }
@@ -128,20 +134,17 @@ main.article { margin-bottom: 72px; }
 }
 
 
-/* Shared locale fonts and language disclosure for the homepage and AlignerDiary. */
-:is(.aligner-doc, .home-page):lang(de), :is(.aligner-doc, .home-page):lang(es), :is(.aligner-doc, .home-page):lang(fr), :is(.aligner-doc, .home-page):lang(it), :is(.aligner-doc, .home-page):lang(pt) {
-  --serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
+/* Shared native locale fonts and language disclosure for the homepage and documents. */
 :is(.aligner-doc, .home-page):lang(ar) {
-  --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+  --body-font: -apple-system, BlinkMacSystemFont, "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, Arial, sans-serif;
   --serif: var(--body-font);
 }
 :is(.aligner-doc, .home-page):lang(ko) {
-  --body-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  --body-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
   --serif: var(--body-font);
 }
 :is(.aligner-doc, .home-page):lang(zh-Hant) {
-  --body-font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --body-font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
   --serif: var(--body-font);
 }
 .aligner-doc .brand { max-inline-size: 100%; min-inline-size: 0; }
@@ -195,12 +198,12 @@ main.article { margin-bottom: 72px; }
 :is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(en),
 :is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(de), :is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(es),
 :is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(fr), :is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(it),
-:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(pt) { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(zh-Hans) { font-family: "LXGW WenKai", "Kaiti SC", "KaiTi", serif; }
-:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(ja) { font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif; }
-:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(ar) { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
+:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(pt) { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(zh-Hans) { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(ja) { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", sans-serif; }
+:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(ar) { font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, Arial, sans-serif; }
 :is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(ko) { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(zh-Hant) { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+:is(.aligner-doc, .home-page) .language-menu :is(a, bdi):lang(zh-Hant) { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif; }
 .aligner-doc {
   background-image: radial-gradient(ellipse 56rem 20rem at 50% -6rem,
     color-mix(in srgb, var(--lime) 14%, var(--paper)), transparent 75%);

@@ -131,7 +131,6 @@ function renderHome(locale) {
   <meta name="description" content="${esc(copy.title)}">
   <title>${esc(copy.title)}</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="${versionedAsset('fonts/typefaces.css', './')}">
   <link rel="stylesheet" href="${versionedAsset('style.css', './')}">
   <link rel="stylesheet" href="${versionedAsset('home.css', './')}">
 </head>
@@ -220,7 +219,6 @@ function renderDoc(app, page, locale, body) {
   <meta name="description" content="${esc(description)}">${smartBanner}
   <title>${esc(pageTitle)} · ${esc(appName)}</title>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="${isModern ? versionedAsset('fonts/typefaces.css') : '../../assets/fonts/typefaces.css'}">
   <link rel="stylesheet" href="${isModern ? versionedAsset('style.css') : '../../assets/style.css'}">
 </head>
 <body${isModern ? ' class="aligner-doc"' : ''}>
