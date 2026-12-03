@@ -359,6 +359,14 @@
   background: color-mix(in srgb, var(--surface) 78%, transparent);
   box-shadow: 0 4px 16px rgb(38 62 50 / 4%);
   justify-content: space-between;
+  gap: 6px 14px;
+}
+.home-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-inline-size: 0;
 }
 .home-contact a {
   padding: 0 10px;
@@ -366,7 +374,7 @@
   border-radius: 10px;
   font-weight: 560;
   text-decoration: none;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 .home-contact a:hover {
   background: var(--hover);
@@ -374,6 +382,43 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.home-contact .home-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 44px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hover) 72%, var(--surface));
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.home-contact .home-social-link:hover {
+  background: color-mix(in srgb, var(--lime) 34%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+  color: var(--ink);
+  text-decoration: none;
+}
+.home-social-icon {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: 0 0 16px;
+  color: var(--accent);
+}
+.home-social-link::after {
+  content: "";
+  flex: 0 0 7px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-top: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
+  background: linear-gradient(135deg, transparent 42%, var(--accent) 44% 56%, transparent 58%);
+  opacity: 0.8;
+}
+.home-page:dir(rtl) .home-social-link::after { transform: scaleX(-1); }
 
 @media (max-width: 680px) {
   .home-header { padding-block: 16px 14px; gap: 10px; }

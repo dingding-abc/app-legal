@@ -124,6 +124,9 @@ function renderHomeApp(id, locale, copy) {
 function renderHome(locale) {
   const copy = alignerLanguages.messages[locale];
   const { contact, subtitle } = homeCopy[locale];
+  const facebookLink = config.facebookURL
+    ? `\n    <a class="home-social-link" data-social="facebook" href="${esc(config.facebookURL)}" rel="noopener noreferrer"><svg class="home-social-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V21h3.3Z"/></svg><bdi lang="en" dir="ltr">Facebook</bdi></a>`
+    : '';
   return `<!doctype html>
 <html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}">
 <head>
@@ -151,7 +154,9 @@ ${Object.keys(apps).sort().map(id => renderHomeApp(id, locale, copy)).join('\n')
 </main>
 <footer class="home-shell home-contact">
   <span>${esc(contact)}</span>
-  <a data-contact-email dir="ltr" href="mailto:${esc(config.contactEmail)}"><bdi dir="ltr">${esc(config.contactEmail)}</bdi></a>
+  <div class="home-contact-actions">${facebookLink}
+    <a data-contact-email dir="ltr" href="mailto:${esc(config.contactEmail)}"><bdi dir="ltr">${esc(config.contactEmail)}</bdi></a>
+  </div>
 </footer>
 <script src="${versionedAsset('site-language.js', './')}" defer></script>
 </body></html>

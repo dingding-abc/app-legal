@@ -190,6 +190,10 @@ for (const base of basePages) {
       assert(!/apps\/_template\/|\b(?:home-intro|app-art|document-number|diary-illustration|smart-collection)\b/.test(html), relative + ': legacy decoration or template exposed');
       checkContacts(html, relative, lang === 'ar');
       assert(count(html, /href="mailto:/g) === 1, relative + ': expected one homepage contact');
+      const fbUrl = new URL(config.facebookURL);
+      assert(fbUrl.protocol === 'https:' && fbUrl.hostname === 'www.facebook.com', 'site-config: invalid facebookURL');
+      const fbLinks = [...html.matchAll(/<a\b([^>]*data-social="facebook"[^>]*)>([\s\S]*?)<\/a>/g)];
+      assert(fbLinks.length === 1 && attrs(fbLinks[0][1]).href === config.facebookURL && visible(fbLinks[0][2]) === 'Facebook', relative + ': homepage Facebook link missing or mismatched');
       assert(visible(html).includes(homeCopy[lang]?.contact), relative + ': contact label missing');
       assert(visible(html).includes(homeCopy[lang]?.subtitle), relative + ': homepage subtitle missing');
       const sections = [...html.matchAll(/<section class="home-app(\s+home-app--featured)?" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
