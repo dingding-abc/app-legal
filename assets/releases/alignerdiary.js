@@ -1,9 +1,59 @@
-/* Published App Store release notes for AlignerDiary (storeId 6811375012).
+/* Published App Store release notes for alignerdiary (storeId 6811375012).
  * Rule: Only add an entry when a version is actually live on the App Store,
  * and keep each locale's `notes` identical to App Store Connect "What's New".
  * Never include TestFlight-only builds.
  */
 module.exports = Object.freeze([
+  {
+    "version": "2026.1.3.0",
+    "date": "2026-12-04",
+    "notes": {
+      "ar": [
+        "أنشطة مباشرة جديدة على شاشة القفل و ⁦Dynamic Island⁩: اعرض مدة النزع ورقم القالب وحلقة تقدم الهدف اليومي والتذكير القادم مع زر إعادة الارتداء بضغطة واحدة، بتناغم مع السمات الأربع والوضعين الفاتح والداكن (يمكن التحكم بها من الإعدادات).",
+        "إضافة نجوم ذهبية لأيام تحقيق الهدف في تقويم السجلات وتحسين سرعة وثبات ظهورها عند العودة إلى التطبيق."
+      ],
+      "de": [
+        "Neue Live-Aktivitäten auf Sperrbildschirm und Dynamic Island: Entnahmedauer, aktuelle Schiene, Tagesziel-Fortschrittsring und nächste Erinnerung auf einen Blick sowie direktes Anlegen mit einem Tipp – passend zu allen vier Themes im Hell- und Dunkelmodus (jederzeit in den Einstellungen abschaltbar).",
+        "Goldene Zielsterne im Verlaufskalender ergänzt und die sofortige Darstellung beim Zurückkehren in die App verbessert."
+      ],
+      "en": [
+        "New Lock Screen & Dynamic Island Live Activities: see live time off, current tray, daily goal ring progress, and your next return reminder at a glance while aligners are removed, with a one-tap Put On action that adapts to all four themes and Light/Dark mode (toggleable anytime in Settings).",
+        "Added gold goal-reached stars to the Records calendar and improved instant star rendering when returning to the app."
+      ],
+      "es": [
+        "Nuevas Actividades en directo en la pantalla bloqueada y Dynamic Island: consulta el tiempo sin alineador, la férula actual, el anillo de objetivo diario y el próximo aviso con un botón para volver a ponértelo al instante, adaptado a los cuatro temas y modos claro/oscuro (configurable en Ajustes).",
+        "Añadidas estrellas doradas de objetivo cumplido en el calendario de Registros y mejorada su visualización instantánea al volver a la app."
+      ],
+      "fr": [
+        "Nouvelles Activités en direct sur l’écran verrouillé et Dynamic Island : suivez en direct le temps de retrait, l’aligneur en cours, l’anneau d’objectif quotidien et le prochain rappel avec un bouton pour remettre l’aligneur en un geste, adapté aux quatre thèmes et aux modes clair/sombre (désactivable dans Réglages).",
+        "Ajout d’étoiles dorées d’objectif atteint dans le calendrier des dossiers et amélioration de leur affichage instantané au retour dans l’app."
+      ],
+      "it": [
+        "Nuove Attività in tempo reale su schermata di blocco e Dynamic Island: visualizza subito il tempo senza mascherina, l’allineatore attuale, l’anello dell’obiettivo giornaliero e il prossimo promemoria, con pulsante rapido per rimetterlo e adattamento ai quattro temi e alla modalità chiara/scura (gestibile in Impostazioni).",
+        "Aggiunte stelle dorate per i giorni in obiettivo nel calendario Registri e migliorata la resa immediata al rientro nell’app."
+      ],
+      "ja": [
+        "ロック画面とDynamic Islandのライブアクティビティを追加：アライナーを取り外している間の経過時間、現在のトレー、目標進捗リング、次回の通知時刻をひと目で確認でき、ワンタップで装着できます。4種の和風テーマとライト/ダーク表示にも対応（設定からいつでも切替可能）。",
+        "記録カレンダーに目標達成の星マークを追加し、アプリ復帰時の表示速度と安定性を向上しました。"
+      ],
+      "ko": [
+        "잠금 화면 및 Dynamic Island 실시간 현황 추가: 교정 장치를 빼 둔 동안 경과 시간, 현재 장치 번호, 일일 목표 진행 링, 다음 재착용 알림을 한눈에 확인하고 한 번의 탭으로 착용할 수 있으며 4가지 테마와 라이트/다크 모드를 지원합니다(설정에서 언제든 켜고 끌 수 있음).",
+        "기록 달력에 일일 목표 달성 별표 표시를 추가하고 앱 복귀 시 표시 반응성과 안정성을 개선했습니다."
+      ],
+      "pt": [
+        "Novas Atividades ao Vivo na Tela Bloqueada e Dynamic Island: acompanhe o tempo sem alinhador, o alinhador atual, o anel de meta diária e o próximo lembrete, com botão de um toque para colocar novamente, adaptado aos quatro temas e modos claro/escuro (controlável nos Ajustes).",
+        "Adicionadas estrelas douradas de meta atingida no calendário de Registros e aprimorada a exibição imediata ao retornar ao app."
+      ],
+      "zh-Hans": [
+        "新增锁屏与灵动岛实时活动：摘下牙套期间实时显示已摘下时长、当前副数、当日目标进度环与下次提醒，支持一键戴回，并随四款和风主题深浅色自适应（可在设置中随时开关）。",
+        "记录页月历新增每日达标五角星标记，并优化切回应用时月历星标的即时显示与稳定性。"
+      ],
+      "zh-Hant": [
+        "新增鎖定畫面與動態島即時動態：取下牙套期間即時顯示已取下時長、目前副數、當日目標進度環與下次提醒，支援一鍵戴回，並依四款和風主題與深淺模式自適應（可於設定中隨時開關）。",
+        "紀錄頁月曆新增每日達標五角星標記，並最佳化切回 App 時月曆星標的即時顯示與穩定性。"
+      ]
+    }
+  },
   {
     "version": "2026.1.2.5",
     "date": "2026-12-03",
