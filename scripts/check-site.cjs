@@ -11,12 +11,13 @@ const { messages, supported } = require('../assets/i18n.js');
 const aligner = require('../assets/aligner-languages.js');
 const homeCopy = require('../assets/home-copy.js');
 const alignerBodies = require('../assets/locales/alignerdiary.js');
+const alignerReleases = require('../assets/releases/alignerdiary.js');
 const kinsanoteBodies = require('../assets/locales/kinsanote.js');
 const miaomiaojizhangBodies = require('../assets/locales/miaomiaojizhang.js');
 const modernAppChecks = {
-  alignerdiary: { bodies: alignerBodies, date: '2026-11-23', fallbackName: 'AlignerDiary' },
-  kinsanote: { bodies: kinsanoteBodies, date: '2026-11-28', fallbackName: 'Sanote' },
-  miaomiaojizhang: { bodies: miaomiaojizhangBodies, date: '2026-11-28', fallbackName: 'Swiftally' },
+  alignerdiary: { bodies: alignerBodies, releases: alignerReleases, date: '2026-11-23', fallbackName: 'AlignerDiary' },
+  kinsanote: { bodies: kinsanoteBodies, releases: null, date: '2026-11-28', fallbackName: 'Sanote' },
+  miaomiaojizhang: { bodies: miaomiaojizhangBodies, releases: null, date: '2026-11-28', fallbackName: 'Swiftally' },
 };
 // Independent approved scope: the registry and generator cannot validate each other.
 const expectedAligner = ['ar', 'de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'zh-Hans', 'zh-Hant'];
@@ -80,7 +81,7 @@ const basePages = [
   'index',
   'apps/kinsanote/privacy', 'apps/kinsanote/terms', 'apps/kinsanote/support',
   'apps/miaomiaojizhang/privacy', 'apps/miaomiaojizhang/terms', 'apps/miaomiaojizhang/support',
-  'apps/alignerdiary/privacy', 'apps/alignerdiary/terms', 'apps/alignerdiary/support',
+  'apps/alignerdiary/privacy', 'apps/alignerdiary/terms', 'apps/alignerdiary/support', 'apps/alignerdiary/changelog',
   'apps/_template/privacy', 'apps/_template/terms', 'apps/_template/support',
 ];
 let checks = 0;
@@ -115,7 +116,8 @@ for (const [appId, spec] of Object.entries(modernAppChecks)) {
     assert(Boolean(aligner.labels[lang]?.trim()), `${appId}: missing autonym ${lang}`);
     const copy = aligner.messages[lang];
     assert(Boolean(copy?.title && copy?.ui && copy?.page), `${appId}: incomplete chrome ${lang}`);
-    for (const key of ['skip', 'brandHome', 'languageLabel', 'navDocs', 'privacyShort', 'termsShort', 'supportShort', 'allApps', 'lastUpdated', 'footer']) assert(typeof copy.ui[key] === 'string' && copy.ui[key].trim(), `${appId}: missing UI ${lang}/${key}`);
+    for (const key of ['skip', 'brandHome', 'languageLabel', 'navDocs', 'privacyShort', 'termsShort', 'supportShort', 'changelogShort', 'latestRelease', 'changelogIntro', 'changelogContact', 'allApps', 'lastUpdated', 'footer']) assert(typeof copy.ui[key] === 'string' && copy.ui[key].trim(), `${appId}: missing UI ${lang}/${key}`);
+    assert(copy.page.changelog?.length === 2 && copy.page.changelog.every(Boolean), `${appId}: missing page metadata ${lang}/changelog`);
     for (const kind of kinds) {
       const body = spec.bodies[lang]?.[kind];
       assert(typeof body === 'string' && body.trim(), `${appId}: missing body ${lang}/${kind}`);
@@ -127,6 +129,30 @@ for (const [appId, spec] of Object.entries(modernAppChecks)) {
       if (scriptPattern) assert(scriptPattern.test(visible(body)), `${appId}: missing native script ${lang}/${kind}`);
     }
   }
+  const releaseFilePath = path.join(root, 'assets', 'releases', `${appId}.js`);
+  if (apps[appId].status === 'testing') {
+    assert(!fs.existsSync(releaseFilePath) && !spec.releases, `${appId}: testing app must not publish release notes`);
+  } else if (spec.releases) {
+    assert(Array.isArray(spec.releases) && spec.releases.length > 0, `${appId}: releases list must be non-empty`);
+    const seenVersions = new Set();
+    let prevDate = null;
+    for (const entry of spec.releases) {
+      assert(typeof entry.version === 'string' && entry.version.trim() && !seenVersions.has(entry.version), `${appId}: invalid or duplicate release version ${entry.version}`);
+      seenVersions.add(entry.version);
+      assert(typeof entry.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.date), `${appId}: invalid release date ${entry.version}`);
+      if (prevDate) assert(entry.date <= prevDate, `${appId}: release dates must be sorted newest-first (${entry.date} > ${prevDate})`);
+      prevDate = entry.date;
+      for (const lang of expectedAligner) {
+        const items = entry.notes?.[lang];
+        assert(Array.isArray(items) && items.length > 0 && items.every(s => typeof s === 'string' && s.trim()), `${appId}: missing release notes ${entry.version}/${lang}`);
+        const combined = items.join(' ') + (entry.footnote?.[lang] ? ' ' + entry.footnote[lang] : '');
+        assert(!/YOUR_EMAIL|LAST_UPDATED|APP_NAME/.test(combined), `${appId}: template token in release notes ${entry.version}/${lang}`);
+        assert(!/ZHIYIN\s+DING|\bDante\b/i.test(combined), `${appId}: personal name in release notes ${entry.version}/${lang}`);
+        const scriptPattern = { ar: /[\u0600-\u06ff]/, ja: /[\u3040-\u30ff]/, ko: /[\uac00-\ud7af]/, 'zh-Hans': /[\u3400-\u9fff]/, 'zh-Hant': /[\u3400-\u9fff]/ }[lang];
+        if (scriptPattern) assert(scriptPattern.test(combined), `${appId}: missing native script in release notes ${entry.version}/${lang}`);
+      }
+    }
+  }
   const bodyModuleSource = fs.readFileSync(path.join(root, `assets/locales/${appId}.js`), 'utf8');
   assert(!/\brequire\s*\(|^\s*import\s/m.test(bodyModuleSource), `${appId}: single body source must not import compatibility modules or create a cycle`);
   for (const lang of ['zh-Hans', 'ja']) {
@@ -136,7 +162,7 @@ for (const [appId, spec] of Object.entries(modernAppChecks)) {
 }
 const expectedFiles = basePages.flatMap(base => localesFor(base).map(lang => fileFor(base, lang))).sort();
 const actualFiles = fs.readdirSync(root).filter(f => f.endsWith('.html')).concat(fs.readdirSync(path.join(root, 'apps')).flatMap(app => fs.readdirSync(path.join(root, 'apps', app)).filter(f => f.endsWith('.html')).map(f => 'apps/' + app + '/' + f))).sort();
-assert(expectedFiles.length === 119 && JSON.stringify(actualFiles) === JSON.stringify(expectedFiles), 'static output: expected exact 119 pages (33 AlignerDiary + 33 Kinsanote + 33 Miaomiaojizhang + 9 template + 11 home)');
+assert(expectedFiles.length === 130 && JSON.stringify(actualFiles) === JSON.stringify(expectedFiles), 'static output: expected exact 130 pages (44 AlignerDiary + 33 Kinsanote + 33 Miaomiaojizhang + 9 template + 11 home)');
 for (const [id, app] of Object.entries(apps)) {
   for (const language of supported) {
     const listing = app.locales[language];
@@ -212,15 +238,17 @@ for (const base of basePages) {
         const icon = attrs(section.match(/<img\b[^>]*>/)?.[0] || '');
         assert(icon.src?.startsWith(`./assets/${id}-icon.webp?v=`) && icon.alt === '' && icon.width === '56' && icon.height === '56', relative + ': missing or incorrect decorative app icon for ' + id);
         const docLanguage = lang;
+        const hasChangelog = isLive && Boolean(modernAppChecks[id]?.releases);
+        const cardPages = hasChangelog ? [...kinds, 'changelog'] : kinds;
         const links = [...section.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-        assert(links.length === (isLive ? 4 : 3), relative + ': wrong link count for ' + id);
-        for (const [index, page] of kinds.entries()) {
+        assert(links.length === cardPages.length + (isLive ? 1 : 0), relative + ': wrong link count for ' + id);
+        for (const [index, page] of cardPages.entries()) {
           const a = attrs(links[index][1]);
           assert(a.href === './apps/' + id + '/' + fileFor(page, docLanguage), relative + ': wrong ' + id + ' ' + page + ' destination');
           assert(a.hreflang === docLanguage && visible(links[index][2]) === copy.ui[page + 'Short'], relative + ': wrong ' + id + ' ' + page + ' label or language');
         }
         if (isLive) {
-          const storeAnchor = attrs(links[3][1]);
+          const storeAnchor = attrs(links[cardPages.length][1]);
           const expectedStoreURL = `https://apps.apple.com/${localeStorefront[lang]}/app/id${apps[id].storeId}`;
           assert(storeAnchor.href === expectedStoreURL, relative + ': store URL mismatch');
           assert(storeAnchor['data-store-id'] === apps[id].storeId, relative + ': missing data-store-id for ' + id);
@@ -240,11 +268,14 @@ for (const base of basePages) {
       const homeHref = '../../' + fileFor('index', lang) + (!template && lang === 'en' ? '?lang=en' : '');
       assert(count(html, /<a\b[^>]*href="\.\.\/\.\.\/index[^\"]*"/g) === 2 && html.split('href="' + homeHref + '"').length === 3, relative + ': home or breadcrumb link loses language');
       const docHref = page => './' + fileFor(page, lang);
-      const navs = [...html.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)].filter(m => kinds.every(page => m[1].includes('href="' + docHref(page) + '"')));
+      const hasChangelog = Boolean(modernAppId) && apps[modernAppId].status !== 'testing' && Boolean(modernAppChecks[modernAppId]?.releases);
+      const navPages = hasChangelog ? [...kinds, 'changelog'] : kinds;
+      const navs = [...html.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)].filter(m => navPages.every(page => m[1].includes('href="' + docHref(page) + '"')));
       assert(navs.length === 1, relative + ': document navigation missing or duplicated');
       const nav = navs[0][1];
+      assert(count(nav, /<a\b/g) === navPages.length, `${relative}: unexpected document nav link count`);
       assert(count(nav, /aria-current="page"/g) === 1, `${relative}: document nav active state`);
-      for (const page of ['privacy', 'terms', 'support']) {
+      for (const page of navPages) {
         assert(nav.includes(docHref(page)), `${relative}: ${page} nav loses language`);
       }
       if (template) {
@@ -270,18 +301,38 @@ for (const base of basePages) {
         assert(decode(description || '') === copy.page[kind][0] + ' · ' + appName, relative + ': description metadata mismatch');
         const meta = [...html.matchAll(/<div\b([^>]*)>([\s\S]*?)<\/div>/g)].filter(m => (attrs(m[1]).class || '').split(/\s+/).includes('meta'));
         assert(meta.length === 1, relative + ': expected one .meta date');
+        const expectedDate = kind === 'changelog' ? spec.releases[0].date : spec.date;
         const times = [...meta[0][2].matchAll(/<time\b([^>]*)>([\s\S]*?)<\/time>/g)];
-        assert(times.length === 1 && attrs(times[0][1]).datetime === spec.date, relative + ': wrong approved datetime');
-        const date = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, {year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(spec.date + 'T00:00:00Z'));
+        assert(times.length === 1 && attrs(times[0][1]).datetime === expectedDate, relative + ': wrong approved datetime');
+        const date = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : lang, {year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(expectedDate + 'T00:00:00Z'));
         assert(visible(times[0][2]) === date, relative + ': visible policy date drift');
         assert(visible(meta[0][2]) === copy.ui.lastUpdated.replace('{date}', date), relative + ': policy date label drift');
         checkContacts(html, relative, lang === 'ar');
         const contacts = [...body.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)].filter(m => (attrs(m[1]).class || '').split(/\s+/).includes('contact-line'));
         assert(contacts.length === 1 && contacts[0][2].includes('data-contact-email'), relative + ': contact must have one independent paragraph');
-        const expectedBody = spec.bodies[lang][kind].replaceAll('{{EMAIL}}', config.contactEmail).replace(/href="\.\/(privacy|terms|support)\.html"/g, (_, page) => 'href="./' + fileFor(page, lang) + '"');
-        assert(canonicalBody(body) === canonicalBody(expectedBody), relative + ': body differs from single locale source');
-        const structure = value => [...value.replace(/<\/?bdi\b[^>]*>/g, '').matchAll(/<\/?(?:h2|h3|p|ul|ol|li)\b[^>]*>/g)].map(m => m[0].replace(/\s[^>]*/, '>')).join('');
-        assert(structure(body) === structure(spec.bodies.en[kind]), relative + ': localized body structure differs from English');
+        if (kind === 'changelog') {
+          assert(Boolean(spec.releases) && apps[modernAppId].status !== 'testing', relative + ': changelog only allowed for published apps with release data');
+          assert(!/ZHIYIN\s+DING|\bDante\b/i.test(visible(html)), relative + ': personal name exposed in changelog');
+          const releaseItems = [...body.matchAll(/<li class="release-entry(\s+release-entry--latest)?">([\s\S]*?)<\/li>(?=\s*(?:<li class="release-entry|\s*<\/ol>))/g)];
+          assert(releaseItems.length === spec.releases.length, relative + ': release entry count mismatch');
+          const visibleBody = visible(body);
+          for (const [index, entry] of spec.releases.entries()) {
+            const [, latestFlag, itemHtml] = releaseItems[index];
+            assert(Boolean(latestFlag) === (index === 0), relative + ': latest release class mismatch for ' + entry.version);
+            const heading = itemHtml.match(/<h2 class="release-version"><bdi dir="ltr">([\s\S]*?)<\/bdi>([\s\S]*?)<\/h2>/);
+            assert(heading && visible(heading[1]) === entry.version, relative + ': release version heading mismatch ' + entry.version);
+            if (index === 0) assert(visible(heading[2]).includes(copy.ui.latestRelease), relative + ': latest release badge missing');
+            const rTime = itemHtml.match(/<time class="release-date" datetime="([^"]+)">([\s\S]*?)<\/time>/);
+            assert(rTime && rTime[1] === entry.date, relative + ': release date mismatch ' + entry.version);
+            for (const line of entry.notes[lang]) assert(visibleBody.includes(line), relative + ': missing release note line in ' + entry.version);
+            if (entry.footnote?.[lang]) assert(visibleBody.includes(entry.footnote[lang]), relative + ': missing release footnote in ' + entry.version);
+          }
+        } else {
+          const expectedBody = spec.bodies[lang][kind].replaceAll('{{EMAIL}}', config.contactEmail).replace(/href="\.\/(privacy|terms|support)\.html"/g, (_, page) => 'href="./' + fileFor(page, lang) + '"');
+          assert(canonicalBody(body) === canonicalBody(expectedBody), relative + ': body differs from single locale source');
+          const structure = value => [...value.replace(/<\/?bdi\b[^>]*>/g, '').matchAll(/<\/?(?:h2|h3|p|ul|ol|li)\b[^>]*>/g)].map(m => m[0].replace(/\s[^>]*/, '>')).join('');
+          assert(structure(body) === structure(spec.bodies.en[kind]), relative + ': localized body structure differs from English');
+        }
         const menu = checkLanguageMenu(html, relative, lang, copy.ui);
         assert(/class="[^"]*\baligner-doc\b/.test(html.match(/<body\b[^>]*>/)?.[0] || ''), relative + ': scoped document class missing');
         assert(html.indexOf(menu[0]) < html.indexOf(navs[0][0]) && html.indexOf(menu[0]) < html.indexOf('<main'), relative + ': language entry must precede document navigation and article');
@@ -430,7 +481,7 @@ for (const prefix of ['/', '/repository-prefix/']) {
     assert(explicit.getStored() === 'ja', page + ': write-blocked fixture should retain saved Japanese');
   }
 }
-for (const page of ['index', 'apps/alignerdiary/privacy', 'apps/kinsanote/privacy', 'apps/miaomiaojizhang/privacy']) for (const lang of ['en', 'ar', 'de']) {
+for (const page of ['index', 'apps/alignerdiary/privacy', 'apps/alignerdiary/changelog', 'apps/kinsanote/privacy', 'apps/miaomiaojizhang/privacy']) for (const lang of ['en', 'ar', 'de']) {
   const state = runLanguage(fileFor(page, lang), null);
   assert(state.focusCalls() === 0, 'closed menu unexpectedly moved focus');
   state.menu.open = true;

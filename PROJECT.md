@@ -1,3 +1,5 @@
+> 2026-12-04 新增 **AlignerDiary（齿间时光）** 11 语言 **更新履历** 页面（`apps/alignerdiary/changelog*.html`，11 页），唯一数据源位于 `assets/releases/alignerdiary.js`，同步接入首页与 AlignerDiary 文档顶栏导航；站点总计 130 页（首页 11 + AlignerDiary 44 + 亲安记 33 + 秒秒记账 33 + 模板 9）。规范：仅在版本正式上架 App Store 时同步更新，测试中应用（亲安记、秒秒记账）及 TestFlight 内部构建不生成公开更新履历；后续发版使用 `node scripts/add-release.cjs --app <id> --version <ver> --date <YYYY-MM-DD> --notes <appstore-whatsnew.json>` 直接导入 App Store Connect「本次更新」文案以保持完全一致。
+
 > 2026-11-28 新增 **亲安记 (`Sanote`)**（`apps/kinsanote/`，`bundleId: 'com.dzy.wellog'`，`storeId: '6840276413'`，测试中状态）11 语言隐私／条款／支持文档与首页卡片图标 `assets/kinsanote-icon.webp`（简体中文展示「亲安记」，英文及其他国际语种展示「Sanote」，统一由 `assets/locales/kinsanote.js` 维护，日期 `2026-11-28`，33 页）；站点总计 119 页（首页 11 + AlignerDiary 33 + 亲安记 33 + 秒秒记账 33 + 模板 9）。
 
 > 2026-11-28 秒秒记账（英文名 `Swiftally`）公开文档目录由 `apps/keepaccounts/` 迁移至 `apps/miaomiaojizhang/`（保留 `bundleId: 'com.dzy.keepaccounts'` 不变），并升级至与 AlignerDiary 完全一致的 11 语言 `.aligner-doc` 页面框架（简体中文展示「秒秒记账」，英文及其他国际语种展示「Swiftally」，统一由 `assets/locales/miaomiaojizhang.js` 维护，日期 `2026-11-28`，33 页）；AlignerDiary 33 页及模板 9 页保持不变，站点总计 86 页（首页 11 + AlignerDiary 33 + 秒秒记账 33 + 模板 9）。

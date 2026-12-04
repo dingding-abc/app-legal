@@ -24,6 +24,7 @@ const localeStorefront = Object.freeze({
   'zh-Hant': 'tw',
 });
 const modernBodiesCache = new Map();
+const releasesCache = new Map();
 const bodies = {
   'zh-Hans': require('../assets/locales/zh-Hans.js'),
   ja: require('../assets/locales/ja.js'),
@@ -81,6 +82,77 @@ function modernContent(app) {
   }
   return modernBodiesCache.get(app);
 }
+function formatLocalizedDate(date, locale) {
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+function loadReleases(app) {
+  if (releasesCache.has(app)) return releasesCache.get(app);
+  const target = path.join(root, 'assets', 'releases', `${app}.js`);
+  if (!fs.existsSync(target)) {
+    releasesCache.set(app, null);
+    return null;
+  }
+  if (!apps[app] || apps[app].status === 'testing') {
+    throw Error(`Refused: testing or unknown app "${app}" must not have public release notes.`);
+  }
+  const list = require(target);
+  if (!Array.isArray(list) || list.length === 0) throw Error(`Empty releases list: ${app}`);
+  const seen = new Set();
+  let previousDate = null;
+  for (const item of list) {
+    if (typeof item?.version !== 'string' || !item.version.trim()) throw Error(`Invalid release version in ${app}`);
+    if (seen.has(item.version)) throw Error(`Duplicate release version ${item.version} in ${app}`);
+    seen.add(item.version);
+    if (typeof item?.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) throw Error(`Invalid release date in ${app}/${item.version}`);
+    if (previousDate && item.date > previousDate) throw Error(`Releases not sorted newest-first in ${app}: ${item.date} > ${previousDate}`);
+    previousDate = item.date;
+    for (const locale of alignerLanguages.supported) {
+      const items = item.notes?.[locale];
+      if (!Array.isArray(items) || items.length === 0 || items.some(line => typeof line !== 'string' || !line.trim())) {
+        throw Error(`Missing release notes in ${app}/${item.version}/${locale}`);
+      }
+      if (item.footnote && (typeof item.footnote[locale] !== 'string' || !item.footnote[locale].trim())) {
+        throw Error(`Missing release footnote in ${app}/${item.version}/${locale}`);
+      }
+    }
+  }
+  releasesCache.set(app, list);
+  return list;
+}
+function renderChangelogBody(app, locale, releases, copy) {
+  const entries = releases.map((item, index) => {
+    const formattedDate = formatLocalizedDate(item.date, locale);
+    const latestPill = index === 0 ? ` <span class="release-latest">${esc(copy.ui.latestRelease)}</span>` : '';
+    const notes = item.notes[locale];
+    const notesMarkup = notes.length === 1
+      ? `<p class="release-note-single">${esc(notes[0])}</p>`
+      : `<ul class="release-notes">${notes.map(line => `<li>${esc(line)}</li>`).join('')}</ul>`;
+    const footnoteMarkup = item.footnote?.[locale]
+      ? `\n      <p class="release-footnote">${esc(item.footnote[locale])}</p>`
+      : '';
+    return `    <li class="release-entry${index === 0 ? ' release-entry--latest' : ''}">
+      <div class="release-head">
+        <h2 class="release-version"><bdi dir="ltr">${esc(item.version)}</bdi>${latestPill}</h2>
+        <time class="release-date" datetime="${item.date}">${esc(formattedDate)}</time>
+      </div>
+      ${notesMarkup}${footnoteMarkup}
+    </li>`;
+  }).join('\n');
+  const contactHtml = contactLinks(
+    esc(copy.ui.changelogContact).replaceAll('{{EMAIL}}', `<a href="mailto:${esc(config.contactEmail)}">${esc(config.contactEmail)}</a>`),
+    true
+  );
+  return `<p class="changelog-intro">${esc(copy.ui.changelogIntro)}</p>
+  <ol class="release-list">
+${entries}
+  </ol>
+  <p class="contact-line changelog-contact">${contactHtml}</p>`;
+}
 function homeHref(locale, prefix = './') {
   return prefix + fileName('index', locale) + (locale === 'en' ? '?lang=en' : '');
 }
@@ -97,7 +169,13 @@ function renderHomeApp(id, locale, copy) {
   const nameLanguage = isAligner ? (listing ? locale : 'en') : (locale === 'zh-Hans' ? 'zh-Hans' : 'en');
   const storefront = localeStorefront[locale] || 'us';
   const storeURL = isLive ? `https://apps.apple.com/${storefront}/app/id${apps[id].storeId}` : null;
-  const labels = { privacy: copy.ui.privacyShort, terms: copy.ui.termsShort, support: copy.ui.supportShort };
+  const hasChangelog = isLive && Boolean(loadReleases(id));
+  const labels = {
+    privacy: copy.ui.privacyShort,
+    terms: copy.ui.termsShort,
+    support: copy.ui.supportShort,
+    ...(hasChangelog ? { changelog: copy.ui.changelogShort } : {}),
+  };
   const links = Object.entries(labels).map(([page, label]) => {
     const href = './apps/' + id + '/' + fileName(page, documentLocale) + (!isModern && documentLocale === 'en' ? '?lang=en' : '');
     return `<li><a href="${href}" hreflang="${documentLocale}">${esc(label)}</a></li>`;
@@ -186,7 +264,7 @@ function documentBody(source, app, page, locale) {
   }
   return body.replace(/\r\n/g, '\n').trim();
 }
-function renderDoc(app, page, locale, body) {
+function renderDoc(app, page, locale, body, options = {}) {
   const isModern = modernApps.has(app);
   const copy = isModern ? alignerLanguages.messages[locale] : messages[locale];
   const ui = copy.ui;
@@ -196,11 +274,12 @@ function renderDoc(app, page, locale, body) {
   const appName = app === 'template' ? 'APP_NAME' : isModern ? (apps[app].locales[locale]?.name || (app === 'alignerdiary' ? 'AlignerDiary' : apps[app].locales.en.name)) : apps[app].locales[locale].name;
   const pageTitle = copy.page[page][0];
   const description = `${pageTitle} · ${appName}`;
+  const metaDate = options.metaDate || (app !== 'template' ? apps[app].policyUpdated : null);
   let label = page === 'privacy' || page === 'terms'
     ? app === 'template' ? `${locale === 'en' ? 'Last updated: ' : locale === 'zh-Hans' ? '最后更新：' : '最終更新日：'}LAST_UPDATED` : ui.lastUpdated
     : app === 'template' ? ui.templateMeta : ui.lastUpdated;
-  if (app !== 'template' && apps[app].policyUpdated) {
-    const date = apps[app].policyUpdated;
+  if (app !== 'template' && metaDate) {
+    const date = metaDate;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('Invalid policy date: ' + app);
     const [year, month, day] = date.split('-').map(Number);
     const englishDate = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
@@ -208,11 +287,13 @@ function renderDoc(app, page, locale, body) {
   }
   let labelMarkup = esc(label);
   if (isModern) {
-    const date = apps[app].policyUpdated;
-    const formatted = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
+    const date = metaDate;
+    const formatted = formatLocalizedDate(date, locale);
     labelMarkup = esc(ui.lastUpdated).replace('{date}', `<time datetime="${date}">${esc(formatted)}</time>`);
   }
   const docLink = (name, text) => `<a href="./${fileName(name, locale)}"${name === page ? ' aria-current="page"' : ''}>${esc(text)}</a>`;
+  const hasChangelog = app !== 'template' && isModern && apps[app].status !== 'testing' && Boolean(loadReleases(app));
+  const changelogNav = hasChangelog ? docLink('changelog', ui.changelogShort) : '';
   const navLabel = app === 'template' ? ui.templateNavDocs : app === 'alignerdiary' ? ui.navDocs : ui.navDocs.replace(/AlignerDiary|齿间时光/g, appName);
   const smartBanner = app !== 'template' && apps[app].status !== 'testing' && apps[app].storeId
     ? `\n  <meta name="apple-itunes-app" content="app-id=${esc(apps[app].storeId)}">`
@@ -231,7 +312,7 @@ function renderDoc(app, page, locale, body) {
 <header class="site-header"><div class="container inner">
   <a class="brand" href="${homeFile}" aria-label="${esc(homeAria)}">${brandMark}<span>${esc(copy.title)}</span></a>
   <div class="header-tools">${isModern ? `\n    ${languageMenu(page, locale, ui)}` : ''}
-    <nav aria-label="${esc(navLabel)}">${docLink('privacy', ui.privacyShort)}${docLink('terms', ui.termsShort)}${docLink('support', ui.supportShort)}</nav>
+    <nav aria-label="${esc(navLabel)}">${docLink('privacy', ui.privacyShort)}${docLink('terms', ui.termsShort)}${docLink('support', ui.supportShort)}${changelogNav}</nav>
     ${isModern ? '' : switcher(page, locale, ui, false)}
   </div>
 </div></header>
@@ -249,7 +330,10 @@ function renderDoc(app, page, locale, body) {
 }
 
 // Validate the modern app authorities before writing outputs; incomplete translations fail closed.
-for (const app of modernApps) modernContent(app);
+for (const app of modernApps) {
+  modernContent(app);
+  loadReleases(app);
+}
 for (const locale of alignerLanguages.supported) {
   const entry = homeCopy[locale];
   if (!entry?.contact || !entry?.testing || !entry?.available || !entry?.subtitle || (!supported.includes(locale) && !entry?.fallback)) throw Error('Missing homepage copy: ' + locale);
@@ -268,6 +352,15 @@ for (const app of [...Object.keys(apps), '_template']) {
       const body = locale === 'en' ? englishBody : documentBody(source, key, page, locale);
       const out = renderDoc(key, page, locale, body);
       write(path.join('apps', app, fileName(page, locale)), out);
+    }
+  }
+  const releases = isModern ? loadReleases(key) : null;
+  if (releases) {
+    for (const locale of alignerLanguages.supported) {
+      const copy = alignerLanguages.messages[locale];
+      const body = renderChangelogBody(key, locale, releases, copy);
+      const out = renderDoc(key, 'changelog', locale, body, { metaDate: releases[0].date });
+      write(path.join('apps', app, fileName('changelog', locale)), out);
     }
   }
 }
