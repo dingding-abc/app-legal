@@ -1,3 +1,5 @@
+> 2026-12-04 更新 **AlignerDiary（齿间时光）** 11 语言隐私／条款／支持正文（`assets/locales/alignerdiary.js`，`policyUpdated: '2026-12-04'`），如实补充 1.3.0 锁屏与灵动岛实时活动（本地 App Group 仅限摘戴计时、副数、当日目标进度与下次戴回提醒时间，无远端推送服务器或令牌上传，支持应用内及 iOS 系统开关控制，且试用到期后需有效权限）。其余应用、模板及更新履历（待 `2026.1.3.0` 正式上架后同步）保持不变。
+
 > 2026-12-04 新增 **AlignerDiary（齿间时光）** 11 语言 **更新履历** 页面（`apps/alignerdiary/changelog*.html`，11 页），唯一数据源位于 `assets/releases/alignerdiary.js`，同步接入首页与 AlignerDiary 文档顶栏导航；站点总计 130 页（首页 11 + AlignerDiary 44 + 亲安记 33 + 秒秒记账 33 + 模板 9）。规范：仅在版本正式上架 App Store 时同步更新，测试中应用（亲安记、秒秒记账）及 TestFlight 内部构建不生成公开更新履历；后续发版使用 `node scripts/add-release.cjs --app <id> --version <ver> --date <YYYY-MM-DD> --notes <appstore-whatsnew.json>` 直接导入 App Store Connect「本次更新」文案以保持完全一致。
 
 > 2026-11-28 新增 **亲安记 (`Sanote`)**（`apps/kinsanote/`，`bundleId: 'com.dzy.wellog'`，`storeId: '6840276413'`，测试中状态）11 语言隐私／条款／支持文档与首页卡片图标 `assets/kinsanote-icon.webp`（简体中文展示「亲安记」，英文及其他国际语种展示「Sanote」，统一由 `assets/locales/kinsanote.js` 维护，日期 `2026-11-28`，33 页）；站点总计 119 页（首页 11 + AlignerDiary 33 + 亲安记 33 + 秒秒记账 33 + 模板 9）。

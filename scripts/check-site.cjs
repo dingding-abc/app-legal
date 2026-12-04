@@ -15,7 +15,7 @@ const alignerReleases = require('../assets/releases/alignerdiary.js');
 const kinsanoteBodies = require('../assets/locales/kinsanote.js');
 const miaomiaojizhangBodies = require('../assets/locales/miaomiaojizhang.js');
 const modernAppChecks = {
-  alignerdiary: { bodies: alignerBodies, releases: alignerReleases, date: '2026-11-23', fallbackName: 'AlignerDiary' },
+  alignerdiary: { bodies: alignerBodies, releases: alignerReleases, date: '2026-12-04', fallbackName: 'AlignerDiary' },
   kinsanote: { bodies: kinsanoteBodies, releases: null, date: '2026-11-28', fallbackName: 'Sanote' },
   miaomiaojizhang: { bodies: miaomiaojizhangBodies, releases: null, date: '2026-11-28', fallbackName: 'Swiftally' },
 };
