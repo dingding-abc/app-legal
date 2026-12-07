@@ -178,6 +178,15 @@
   background-size: auto 114%;
   opacity: 0.92;
 }
+.home-app[aria-labelledby="pitchsub"] .home-app-heading {
+  background: linear-gradient(var(--home-wash-angle), #e5f6ee 0%, #f4fbf7 56%, var(--surface) 100%);
+}
+.home-app[aria-labelledby="pitchsub"] .home-app-heading::after {
+  background-image: url("./bg-pitchsub.svg");
+  background-position: right -6px bottom -10px;
+  background-size: auto 112%;
+  opacity: 0.92;
+}
 
 .home-page:dir(rtl) .home-app-heading::after {
   transform: scaleX(-1);

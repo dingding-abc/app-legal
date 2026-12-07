@@ -17,6 +17,14 @@ module.exports = Object.freeze({
       ja: { name: 'Swiftally', description: '個人・複数帳簿の記帳、立替・貸借管理、圧縮写真添付、任意の AI 音声・写真認識。テスト中。' },
     },
   },
+  pitchsub: {
+    storeId: '', bundleId: 'com.dzy.pitchsub', status: 'testing', policyUpdated: '2026-12-07',
+    locales: {
+      en: { name: 'PitchSub', description: 'Offline youth sports sideline substitution timer, fair playing-time ledger, interactive pitch board and optional private iCloud backup. In testing.' },
+      'zh-Hans': { name: '场边公平换人', description: '青少年球场纯离线单手换人计时、跨赛季公平出场台账、互动战术板与可选私人 iCloud 备份。测试中。' },
+      ja: { name: 'PitchSub', description: 'ジュニアスポーツ向けオフライン交代タイマー、公平出場台帳、作戦盤と任意の個人 iCloud バックアップ。テスト中。' },
+    },
+  },
   alignerdiary: {
     storeId: '6811375012',
     bundleId: 'com.dzy.alignerdiary',

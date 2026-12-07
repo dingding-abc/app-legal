@@ -4,6 +4,7 @@
     kinsanote: require('./kinsanote.js').ja,
     miaomiaojizhang: require('./miaomiaojizhang.js').ja,
     alignerdiary: require('./alignerdiary.js').ja,
+    pitchsub: require('./pitchsub.js').ja,
     template: {
       privacy: `
 <p>APP_NAME はプライバシーを尊重します。このポリシーは、アプリ利用時の情報の取り扱いを説明します。</p>

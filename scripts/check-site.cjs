@@ -14,10 +14,12 @@ const alignerBodies = require('../assets/locales/alignerdiary.js');
 const alignerReleases = require('../assets/releases/alignerdiary.js');
 const kinsanoteBodies = require('../assets/locales/kinsanote.js');
 const miaomiaojizhangBodies = require('../assets/locales/miaomiaojizhang.js');
+const pitchsubBodies = require('../assets/locales/pitchsub.js');
 const modernAppChecks = {
   alignerdiary: { bodies: alignerBodies, releases: alignerReleases, date: '2026-12-04', fallbackName: 'AlignerDiary' },
   kinsanote: { bodies: kinsanoteBodies, releases: null, date: '2026-11-28', fallbackName: 'Sanote' },
   miaomiaojizhang: { bodies: miaomiaojizhangBodies, releases: null, date: '2026-11-28', fallbackName: 'Swiftally' },
+  pitchsub: { bodies: pitchsubBodies, releases: null, date: '2026-12-07', fallbackName: 'PitchSub' },
 };
 // Independent approved scope: the registry and generator cannot validate each other.
 const expectedAligner = ['ar', 'de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'zh-Hans', 'zh-Hant'];
@@ -26,7 +28,7 @@ const localeStorefront = Object.freeze({
 });
 const legacyLanguages = ['en', 'zh-Hans', 'ja'];
 const kinds = ['privacy', 'terms', 'support'];
-const usesFullLanguageMenu = base => base === 'index' || base.startsWith('apps/alignerdiary/') || base.startsWith('apps/kinsanote/') || base.startsWith('apps/miaomiaojizhang/');
+const usesFullLanguageMenu = base => base === 'index' || base.startsWith('apps/alignerdiary/') || base.startsWith('apps/kinsanote/') || base.startsWith('apps/miaomiaojizhang/') || base.startsWith('apps/pitchsub/');
 const localesFor = base => usesFullLanguageMenu(base) ? expectedAligner : supported;
 const copyFor = (base, lang) => usesFullLanguageMenu(base) ? aligner.messages[lang] : messages[lang];
 const bodyOf = html => html.match(/<!-- article-body:start -->([\s\S]*?)<!-- article-body:end -->/)?.[1]?.trim();
@@ -35,7 +37,7 @@ const visible = html => decode(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^
 function checkVersionedAssets(html, relative) {
   const resources = [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)].map(m => new URL(m[1], 'https://example.test/' + relative));
   const pairedAssets = ['assets/style.css', 'assets/site-language.js'];
-  if (relative.startsWith('index')) pairedAssets.push('assets/home.css', 'assets/alignerdiary-icon.webp', 'assets/kinsanote-icon.webp', 'assets/miaomiaojizhang-icon.webp');
+  if (relative.startsWith('index')) pairedAssets.push('assets/home.css', 'assets/alignerdiary-icon.webp', 'assets/kinsanote-icon.webp', 'assets/miaomiaojizhang-icon.webp', 'assets/pitchsub-icon.webp');
   for (const asset of pairedAssets) {
     const matches = resources.filter(url => url.pathname === '/' + asset);
     assert(matches.length === 1, relative + ': missing/duplicate paired asset ' + asset);
@@ -81,6 +83,7 @@ const basePages = [
   'index',
   'apps/kinsanote/privacy', 'apps/kinsanote/terms', 'apps/kinsanote/support',
   'apps/miaomiaojizhang/privacy', 'apps/miaomiaojizhang/terms', 'apps/miaomiaojizhang/support',
+  'apps/pitchsub/privacy', 'apps/pitchsub/terms', 'apps/pitchsub/support',
   'apps/alignerdiary/privacy', 'apps/alignerdiary/terms', 'apps/alignerdiary/support', 'apps/alignerdiary/changelog',
   'apps/_template/privacy', 'apps/_template/terms', 'apps/_template/support',
 ];
@@ -162,7 +165,7 @@ for (const [appId, spec] of Object.entries(modernAppChecks)) {
 }
 const expectedFiles = basePages.flatMap(base => localesFor(base).map(lang => fileFor(base, lang))).sort();
 const actualFiles = fs.readdirSync(root).filter(f => f.endsWith('.html')).concat(fs.readdirSync(path.join(root, 'apps')).flatMap(app => fs.readdirSync(path.join(root, 'apps', app)).filter(f => f.endsWith('.html')).map(f => 'apps/' + app + '/' + f))).sort();
-assert(expectedFiles.length === 130 && JSON.stringify(actualFiles) === JSON.stringify(expectedFiles), 'static output: expected exact 130 pages (44 AlignerDiary + 33 Kinsanote + 33 Miaomiaojizhang + 9 template + 11 home)');
+assert(expectedFiles.length === 163 && JSON.stringify(actualFiles) === JSON.stringify(expectedFiles), 'static output: expected exact 163 pages (44 AlignerDiary + 33 Kinsanote + 33 Miaomiaojizhang + 33 PitchSub + 9 template + 11 home)');
 for (const [id, app] of Object.entries(apps)) {
   for (const language of supported) {
     const listing = app.locales[language];
@@ -175,7 +178,7 @@ for (const [id, app] of Object.entries(apps)) {
 for (const base of basePages) {
   const home = base === 'index';
   const template = base.startsWith('apps/_template/');
-  const modernAppId = base.startsWith('apps/alignerdiary/') ? 'alignerdiary' : base.startsWith('apps/kinsanote/') ? 'kinsanote' : base.startsWith('apps/miaomiaojizhang/') ? 'miaomiaojizhang' : null;
+  const modernAppId = base.startsWith('apps/alignerdiary/') ? 'alignerdiary' : base.startsWith('apps/kinsanote/') ? 'kinsanote' : base.startsWith('apps/miaomiaojizhang/') ? 'miaomiaojizhang' : base.startsWith('apps/pitchsub/') ? 'pitchsub' : null;
   const app = Boolean(modernAppId);
   const kind = home ? 'home' : base.split('/').at(-1);
   const english = fs.readFileSync(path.join(root, fileFor(base, 'en')), 'utf8');
@@ -223,7 +226,7 @@ for (const base of basePages) {
       assert(visible(html).includes(homeCopy[lang]?.contact), relative + ': contact label missing');
       assert(visible(html).includes(homeCopy[lang]?.subtitle), relative + ': homepage subtitle missing');
       const sections = [...html.matchAll(/<section class="home-app(\s+home-app--featured)?" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
-      assert(sections.length === 3 && sections[0][2] === 'alignerdiary' && sections[1][2] === 'kinsanote' && sections[2][2] === 'miaomiaojizhang', relative + ': wrong app order or list size');
+      assert(sections.length === 4 && sections[0][2] === 'alignerdiary' && sections[1][2] === 'kinsanote' && sections[2][2] === 'miaomiaojizhang' && sections[3][2] === 'pitchsub', relative + ': wrong app order or list size');
       for (const [, featuredClass, id, section] of sections) {
         const isAligner = id === 'alignerdiary';
         const isLive = apps[id].status !== 'testing' && Boolean(apps[id].storeId);
@@ -351,7 +354,7 @@ for (const base of basePages) {
 const css = fs.readFileSync(path.join(root, 'assets/style.css'), 'utf8');
 const homeCss = fs.readFileSync(path.join(root, 'assets/home.css'), 'utf8');
 assert(!/@font-face|\.woff2\b/i.test(css) && !/@font-face|\.woff2\b/i.test(homeCss), 'native font stack: stylesheets must not load webfonts');
-for (const bg of ['bg-alignerdiary.svg', 'bg-kinsanote.svg', 'bg-miaomiaojizhang.svg']) {
+for (const bg of ['bg-alignerdiary.svg', 'bg-kinsanote.svg', 'bg-miaomiaojizhang.svg', 'bg-pitchsub.svg']) {
   assert(fs.existsSync(path.join(root, 'assets', bg)), `home artwork missing: assets/${bg}`);
   assert(homeCss.includes(`./${bg}`), `home.css must reference ./${bg}`);
 }
@@ -459,7 +462,7 @@ for (const base of basePages) {
     const expected = 'https://example.test/repository-prefix/' + fileFor(base, saved);
     // Main-agent accepted difference: every 11-language app document URL is explicit, even without
     // a suffix, so a blocked English preference write cannot cause a bounce.
-    assert(result.redirected === (base.startsWith('apps/alignerdiary/') || base.startsWith('apps/kinsanote/') || base.startsWith('apps/miaomiaojizhang/') ? null : expected), fileFor(base, 'en') + ': default URL preference contract drift for ' + saved);
+    assert(result.redirected === (base.startsWith('apps/alignerdiary/') || base.startsWith('apps/kinsanote/') || base.startsWith('apps/miaomiaojizhang/') || base.startsWith('apps/pitchsub/') ? null : expected), fileFor(base, 'en') + ': default URL preference contract drift for ' + saved);
   }
   for (const saved of [null, '', 'xx', 'ru', ...(usesFullLanguageMenu(base) ? [] : ['ar', 'it', 'zh-Hant'])]) {
     assert(runLanguage(fileFor(base, 'en'), saved).redirected === null, base + ': invalid/unsupported preference redirected');
@@ -474,14 +477,14 @@ for (const base of basePages) {
 for (const saved of ['ja', 'zh-Hans', 'ar', 'it']) assert(runLanguage('index.html', saved, false, '/repository-prefix/', '?lang=en').redirected === null, 'explicit English home query redirected');
 for (const prefix of ['/', '/repository-prefix/']) {
   assert(runLanguage('index.html', 'ar', false, prefix).redirected === 'https://example.test' + prefix + 'index.ar.html', 'default home lost saved Arabic at ' + prefix);
-  for (const page of ['index.html', 'apps/kinsanote/privacy.html', 'apps/kinsanote/terms.html', 'apps/kinsanote/support.html', 'apps/miaomiaojizhang/privacy.html', 'apps/miaomiaojizhang/terms.html', 'apps/miaomiaojizhang/support.html']) {
+  for (const page of ['index.html', 'apps/kinsanote/privacy.html', 'apps/kinsanote/terms.html', 'apps/kinsanote/support.html', 'apps/miaomiaojizhang/privacy.html', 'apps/miaomiaojizhang/terms.html', 'apps/miaomiaojizhang/support.html', 'apps/pitchsub/privacy.html', 'apps/pitchsub/terms.html', 'apps/pitchsub/support.html']) {
     const explicit = runLanguage(page, 'ja', 'write', prefix, page === 'index.html' ? '?lang=en' : '');
     assert(explicit.redirected === null, page + ': English locale should beat readable saved Japanese after failed write');
     explicit.handlers.en({});
     assert(explicit.getStored() === 'ja', page + ': write-blocked fixture should retain saved Japanese');
   }
 }
-for (const page of ['index', 'apps/alignerdiary/privacy', 'apps/alignerdiary/changelog', 'apps/kinsanote/privacy', 'apps/miaomiaojizhang/privacy']) for (const lang of ['en', 'ar', 'de']) {
+for (const page of ['index', 'apps/alignerdiary/privacy', 'apps/alignerdiary/changelog', 'apps/kinsanote/privacy', 'apps/miaomiaojizhang/privacy', 'apps/pitchsub/privacy']) for (const lang of ['en', 'ar', 'de']) {
   const state = runLanguage(fileFor(page, lang), null);
   assert(state.focusCalls() === 0, 'closed menu unexpectedly moved focus');
   state.menu.open = true;

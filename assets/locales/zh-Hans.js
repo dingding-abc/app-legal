@@ -4,6 +4,7 @@
     kinsanote: require('./kinsanote.js')['zh-Hans'],
     miaomiaojizhang: require('./miaomiaojizhang.js')['zh-Hans'],
     alignerdiary: require('./alignerdiary.js')['zh-Hans'],
+    pitchsub: require('./pitchsub.js')['zh-Hans'],
     template: {
       privacy: `
 <p>APP_NAME 尊重你的隐私。本政策说明你使用应用时，信息会如何处理。</p>

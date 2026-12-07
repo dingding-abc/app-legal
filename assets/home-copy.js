@@ -10,6 +10,7 @@ module.exports = Object.freeze({
       alignerdiary: 'تتبع ارتداء التقويم الشفاف والتذكيرات وصور التقدم والنسخ الاحتياطي الاختياري عبر iCloud.',
       kinsanote: 'سجل صحة وفحوصات العائلة مع صور التقارير الأصلية والخط الزمني والذكاء الاصطناعي الاختياري.',
       miaomiaojizhang: 'إدارة الحسابات الشخصية ومتعددة الدفاتر مع المهام ومرفقات الصور والذكاء الاصطناعي الاختياري.',
+      pitchsub: 'مؤقت تبديلات عادل لرياضات الناشئين، سجل دقائق اللعب والعدالة، والنسخ الاحتياطي الاختياري عبر iCloud.',
     },
   },
   de: {
@@ -22,6 +23,7 @@ module.exports = Object.freeze({
       alignerdiary: 'Tragezeit-Tracking, Erinnerungen, Fortschrittsfotos und optionales iCloud-Backup.',
       kinsanote: 'Familiengesundheits- und Befundbuch mit verlustfreien Berichtsfotos, Zeitachse und optionaler KI.',
       miaomiaojizhang: 'Persönliche & Mehrfach-Haushaltsbücher mit Aufgaben, Fotobelegen und optionaler KI.',
+      pitchsub: 'Offline-Wechseltimer für Jugendsport, faire Spielzeit-Bilanz, Taktikfeld und optionales iCloud-Backup.',
     },
   },
   en: {
@@ -33,6 +35,7 @@ module.exports = Object.freeze({
       alignerdiary: 'Aligner wear tracking, reminders, progress photos, and optional iCloud backup.',
       kinsanote: 'Family health & checkup log with lossless report photos, timeline, and optional AI.',
       miaomiaojizhang: 'Personal & multi-ledger bookkeeping with todos, photo notes, and optional AI.',
+      pitchsub: 'Offline youth sports sideline substitution timer, fair playing-time ledger, and optional iCloud backup.',
     },
   },
   es: {
@@ -45,6 +48,7 @@ module.exports = Object.freeze({
       alignerdiary: 'Registro de uso de alineadores, recordatorios, fotos de progreso y copia opcional en iCloud.',
       kinsanote: 'Historial de salud familiar con fotos sin pérdida de informes, cronología e IA opcional.',
       miaomiaojizhang: 'Contabilidad personal y multilibro con pendientes, fotos de recibos e IA opcional.',
+      pitchsub: 'Temporizador de cambios sin conexión para deporte juvenil, balance de minutos justos y copia en iCloud opcional.',
     },
   },
   fr: {
@@ -57,6 +61,7 @@ module.exports = Object.freeze({
       alignerdiary: 'Suivi du port des aligneurs, rappels, photos d’évolution et sauvegarde iCloud optionnelle.',
       kinsanote: 'Carnet de santé familial avec photos de bilans sans perte, chronologie et IA optionnelle.',
       miaomiaojizhang: 'Comptabilité personnelle et multi-carnets avec tâches, photos de reçus et IA optionnelle.',
+      pitchsub: 'Chrono de remplacements hors ligne, suivi équitable du temps de jeu et sauvegarde iCloud optionnelle.',
     },
   },
   it: {
@@ -69,6 +74,7 @@ module.exports = Object.freeze({
       alignerdiary: 'Monitoraggio degli allineatori, promemoria, foto dei progressi e backup iCloud opzionale.',
       kinsanote: 'Diario sanitario familiare con foto di referti senza perdita, cronologia e IA opzionale.',
       miaomiaojizhang: 'Contabilità personale e multi-registro con promemoria, foto ricevute e IA opzionale.',
+      pitchsub: 'Timer cambi offline per sport giovanile, bilancio minutaggio equo e backup iCloud opzionale.',
     },
   },
   ja: {
@@ -80,6 +86,7 @@ module.exports = Object.freeze({
       alignerdiary: 'マウスピースの装着記録、リマインダー、比較写真と任意の iCloud バックアップ。',
       kinsanote: '家族の健康・検査記録ノート、原本写真、経過記録と任意の AI 読み取り。',
       miaomiaojizhang: '個人・複数帳簿の記帳、立替管理、写真添付と任意の AI 音声・写真認識。',
+      pitchsub: 'オフライン交代タイマー、公平な出場時間台帳、作戦盤と任意の個人 iCloud バックアップ。',
     },
   },
   ko: {
@@ -92,6 +99,7 @@ module.exports = Object.freeze({
       alignerdiary: '투명교정 착용 기록, 알림, 경과 사진 비교 및 선택적 iCloud 백업.',
       kinsanote: '가족 건강·검진 기록장, 무손실 검사지 사진, 타임라인 및 선택적 AI 인식.',
       miaomiaojizhang: '개인·다중 가계부, 정산 할 일, 사진 첨부 및 선택적 AI 음성·영수증 인식.',
+      pitchsub: '오프라인 유소년 스포츠 교체 타이머, 공평 출전 시간표 및 선택적 개인 iCloud 백업.',
     },
   },
   pt: {
@@ -104,6 +112,7 @@ module.exports = Object.freeze({
       alignerdiary: 'Registro de uso dos alinhadores, lembretes, fotos de evolução e backup opcional no iCloud.',
       kinsanote: 'Registro de saúde familiar com fotos sem perda de exames, linha do tempo e IA opcional.',
       miaomiaojizhang: 'Finanças pessoais e vários livros com pendências, fotos de recibos e IA opcional.',
+      pitchsub: 'Cronômetro offline de substituições juvenis, saldo justo de minutos e backup opcional no iCloud.',
     },
   },
   'zh-Hans': {
@@ -115,6 +124,7 @@ module.exports = Object.freeze({
       alignerdiary: '牙套佩戴记录、计划提醒、复诊照片对比与可选 iCloud 备份。',
       kinsanote: '家庭健康与复查病历本，多页报告原图、时间线与可选 AI 识别。',
       miaomiaojizhang: '个人与多账本记账、往来待办、多图附件与可选 AI 语音/拍照识别。',
+      pitchsub: '户外球场离线单手换人计时、跨赛季公平出场台账、战术板与可选私人 iCloud 备份。',
     },
   },
   'zh-Hant': {
@@ -127,6 +137,7 @@ module.exports = Object.freeze({
       alignerdiary: '牙套配戴記錄、計畫提醒、回診照片對比與可選 iCloud 備份。',
       kinsanote: '家庭健康與回診病歷本，支援多頁報告原圖、時間軸與可選 AI 辨識。',
       miaomiaojizhang: '個人與多帳本記帳、往來待辦、多圖附件與可選 AI 語音與拍照辨識。',
+      pitchsub: '戶外球場離線單手換人計時、跨賽季公平上場台帳、戰術板與可選私人 iCloud 備份。',
     },
   },
 });

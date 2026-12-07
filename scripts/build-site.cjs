@@ -9,7 +9,7 @@ const apps = require('../assets/app-catalog.js');
 const { messages, supported } = require('../assets/i18n.js');
 const alignerLanguages = require('../assets/aligner-languages.js');
 const homeCopy = require('../assets/home-copy.js');
-const modernApps = new Set(['alignerdiary', 'kinsanote', 'miaomiaojizhang']);
+const modernApps = new Set(['alignerdiary', 'kinsanote', 'miaomiaojizhang', 'pitchsub']);
 const localeStorefront = Object.freeze({
   ar: 'sa',
   de: 'de',
