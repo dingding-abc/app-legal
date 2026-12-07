@@ -5,6 +5,67 @@
  */
 module.exports = Object.freeze([
   {
+    "version": "2026.1.3.1",
+    "date": "2026-12-07",
+    "notes": {
+      "ar": [
+        "إصلاح التفاف النص واقتصاص الحافة السفلية في الأداة المتوسطة على الشاشة الرئيسية على ⁦iPhone 14 Pro Max⁩ وغيرها، بما في ذلك إعدادات النص الأكبر وتكبير الشاشة.",
+        "تحسين دورة حياة الأنشطة المباشرة على شاشة القفل: تختفي تلقائياً بعد 8 ساعات بدلاً من بقائها متوقفة وتُستأنف بسلاسة عند العودة إلى التطبيق.",
+        "تحسين تجربة الفترة التجريبية والفتح الدائم: إضافة زر مستقل للشراء لمرة واحدة يعرض السعر المحلي، وشريط تجريبي شفاف أعلى صفحة «اليوم» يختفي تلقائياً بعد الشراء."
+      ],
+      "de": [
+        "Zeilenumbrüche und abgeschnittene Inhalte im mittleren Home-Bildschirm-Widget auf dem iPhone 14 Pro Max und weiteren Modellen (auch bei größerer Schrift und Anzeigezoom) behoben.",
+        "Lebensdauer der Sperrbildschirm-Live-Aktivitäten verbessert: Sie werden nach 8 Stunden automatisch ausgeblendet statt einzufrieren und bei Rückkehr in die App nahtlos fortgesetzt.",
+        "Test- und Freischalt-Erlebnis verfeinert: Eigene Schaltfläche für den einmaligen Kauf mit lokalem Preis sowie eine dezente halbtransparente Testleiste oben auf „Heute“, die nach dem Kauf automatisch verschwindet."
+      ],
+      "en": [
+        "Fixed Home Screen medium widget text wrapping and bottom clipping on iPhone 14 Pro Max and other models, including larger text and Display Zoom settings.",
+        "Improved Lock Screen Live Activity lifecycle: activities now automatically dismiss after 8 hours instead of staying frozen and resume smoothly when returning to the app.",
+        "Refined trial and unlock experience: added a standalone lifetime unlock button with localized pricing and a subtle translucent top trial bar on the Today screen that disappears once unlocked."
+      ],
+      "es": [
+        "Corregidos los saltos de línea y el recorte inferior en el widget mediano de la pantalla de inicio en el iPhone 14 Pro Max y otros modelos, incluso con texto grande o Zoom de pantalla.",
+        "Mejorado el ciclo de vida de las Actividades en directo en la pantalla bloqueada: se ocultan automáticamente al cumplirse 8 horas y se reanudan con fluidez al volver a la app.",
+        "Experiencia de prueba y desbloqueo mejorada: botón independiente de compra única con precio local y una sutil barra translúcida de prueba en la parte superior de «Hoy» que desaparece al desbloquear."
+      ],
+      "fr": [
+        "Correction des retours à la ligne et de la coupure inférieure dans le widget moyen de l’écran d’accueil sur iPhone 14 Pro Max et d’autres modèles, y compris avec texte agrandi et Zoom de l’écran.",
+        "Amélioration du cycle de vie des Activités en direct sur l’écran verrouillé : elles se ferment automatiquement après 8 heures au lieu de rester figées et reprennent naturellement au retour dans l’app.",
+        "Expérience d’essai et d’achat affinée : bouton distinct d’achat unique affichant le prix local et bandeau d’essai translucide discret en haut d’« Aujourd’hui », masqué automatiquement après l’achat."
+      ],
+      "it": [
+        "Risolti i problemi di a capo e taglio inferiore nel widget medio della schermata Home su iPhone 14 Pro Max e altri modelli, anche con testo ingrandito e Zoom schermo.",
+        "Migliorato il ciclo de vita delle Attività in tempo reale sulla schermata di blocco: si chiudono automaticamente dopo 8 ore invece di restare ferme e riprendono in modo fluido al rientro nell’app.",
+        "Migliorata l’esperienza di prova e sblocco: pulsante dedicato per l’acquisto una tantum con prezzo locale e una discreta barra traslucida in cima a «Oggi» che scompare automaticamente dopo l’acquisto."
+      ],
+      "ja": [
+        "iPhone 14 Pro Maxなどの機種や大きな文字・拡大表示設定で、ホーム画面の中サイズウィジェットの文字折り返しや下部が見切れる不具合を修正しました。",
+        "ロック画面ライブアクティビティの動作を改善：8時間経過後に自動で終了して古い表示が残らないようにし、アプリ復帰時にスムーズに再開します。",
+        "トライアルと購入画面を改善：ローカル価格を表示する買い切りボタンを独立配置し、「今日」画面上部に透過トライアルバナーを追加しました（購入後は自動で非表示）。"
+      ],
+      "ko": [
+        "iPhone 14 Pro Max 등 일부 기기와 큰 텍스트·화면 확대 설정에서 홈 화면 중간 크기 위젯의 줄바꿈 및 하단 잘림 문제를 수정했습니다.",
+        "잠금 화면 실시간 현황 동작 개선: 8시간이 지나면 자동으로 닫혀 오래된 카드가 남지 않으며, 앱으로 돌아올 때 자연스럽게 이어집니다.",
+        "체험 및 잠금 해제 경험 개선: 현지 가격이 표시되는 평생 잠금 해제 버튼을 별도로 제공하고, ‘오늘’ 화면 상단에 반투명 체험 배너를 추가했습니다(구매 후 자동 숨김)."
+      ],
+      "pt": [
+        "Corrigidas quebras de linha e cortes na parte inferior do widget médio da Tela de Início no iPhone 14 Pro Max e outros modelos, inclusive com texto maior e Zoom da Tela.",
+        "Ciclo de vida das Atividades ao Vivo na Tela Bloqueada aprimorado: encerram automaticamente após 8 horas em vez de ficarem congeladas e retomam com fluidez ao voltar ao app.",
+        "Experiência de teste e desbloqueio refinada: botão dedicado de compra única com preço local e uma barra translúcida discreta de avaliação no topo de “Hoje” que desaparece após a compra."
+      ],
+      "zh-Hans": [
+        "修复 iPhone 14 Pro Max 等机型及大字/放大显示下，桌面中号小组件的换行与底部裁切问题。",
+        "优化锁屏实时活动生命周期：满 8 小时后自动收起，避免停留在过时卡片，并在返回应用后顺畅续期。",
+        "优化解锁与试用体验：提供独立的一次性购买按钮并直接显示本地价格，「今天」页顶部新增轻透试用横条，点击即可前往解锁，购买后自动消失。"
+      ],
+      "zh-Hant": [
+        "修正 iPhone 14 Pro Max 等機型及大字體／放大顯示下，主畫面中型小工具的換行與底部裁切問題。",
+        "最佳化鎖定畫面即時動態生命週期：滿 8 小時後自動收起，避免停留於過時卡片，返回 App 後順暢續期。",
+        "最佳化解鎖與試用體驗：提供獨立的一次性購買按鈕並直接顯示當地價格，「今天」頁頂部新增輕透試用橫條，點擊即可前往解鎖，購買後自動消失。"
+      ]
+    }
+  },
+  {
     "version": "2026.1.3.0",
     "date": "2026-12-04",
     "notes": {
