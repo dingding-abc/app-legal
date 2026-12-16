@@ -10,7 +10,7 @@ module.exports = Object.freeze({
     },
   },
   miaomiaojizhang: {
-    storeId: '6820356123', bundleId: 'com.dzy.keepaccounts', status: 'testing', policyUpdated: '2026-11-28',
+    storeId: '6820356123', bundleId: 'com.dzy.keepaccounts', status: 'testing', policyUpdated: '2026-12-16',
     locales: {
       en: { name: 'Swiftally', description: 'Personal & multi-ledger bookkeeping with todos, compressed photo attachments, and optional AI voice & photo recognition. In testing.' },
       'zh-Hans': { name: '秒秒记账', description: '日常与多账本记账、往来待办及压缩多图附件，可选 AI 语音与拍照识别。测试中。' },

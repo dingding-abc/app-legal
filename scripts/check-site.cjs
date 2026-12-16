@@ -18,7 +18,7 @@ const pitchsubBodies = require('../assets/locales/pitchsub.js');
 const modernAppChecks = {
   alignerdiary: { bodies: alignerBodies, releases: alignerReleases, date: '2026-12-04', fallbackName: 'AlignerDiary' },
   kinsanote: { bodies: kinsanoteBodies, releases: null, date: '2026-11-28', fallbackName: 'Sanote' },
-  miaomiaojizhang: { bodies: miaomiaojizhangBodies, releases: null, date: '2026-11-28', fallbackName: 'Swiftally' },
+  miaomiaojizhang: { bodies: miaomiaojizhangBodies, releases: null, date: '2026-12-16', fallbackName: 'Swiftally' },
   pitchsub: { bodies: pitchsubBodies, releases: null, date: '2026-12-07', fallbackName: 'PitchSub' },
 };
 // Independent approved scope: the registry and generator cannot validate each other.

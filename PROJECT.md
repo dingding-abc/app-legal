@@ -1,3 +1,5 @@
+> 2026-12-16 更新 **秒秒记账 (`Swiftally`)** 11 语言使用条款（`assets/locales/miaomiaojizhang.js` 与 `apps/miaomiaojizhang/*.html`，`policyUpdated: '2026-12-16'`）：将 AI Pro 首次免费试用更新为 3 天，同步当前季订/年订自动续订、14 天非续订旅行卡、家庭共享权益包、新设备 3 次免费 AI 体验、每日 30 次合理使用额度及 `reportaproblem.apple.com` 官方退款与权益收回规则。其余应用与模板保持不变。
+
 > 2026-12-07 按用户发布准备指令，新增 **AlignerDiary（齿间时光）** 11 语言 **更新履历** 条目（`assets/releases/alignerdiary.js` 与 `apps/alignerdiary/changelog*.html`，新增 `2026.1.3.1` / `2026-12-07`，与 App Store Connect 12 国「此版本的新增内容」一致）。其余应用与法律正文保持不变。
 
 > 2026-12-04 更新 **AlignerDiary（齿间时光）** 全套 11 语言隐私／条款／支持正文（`assets/locales/alignerdiary.js`，`policyUpdated: '2026-12-04'`，如实补充 1.3.0 锁屏与灵动岛实时活动：本地 App Group 仅限摘戴计时、副数、当日目标进度与下次戴回提醒时间，无远端推送服务器或令牌上传，支持应用内及 iOS 系统开关控制，且试用到期后需有效权限）以及 11 语言 **更新履历**（`assets/releases/alignerdiary.js` 与 `apps/alignerdiary/changelog*.html`，新增 `2026.1.3.0` / `2026-12-04`，与 App Store Connect 12 国「此版本的新增内容」一致）。其余应用与模板保持不变。
